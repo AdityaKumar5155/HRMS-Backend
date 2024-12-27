@@ -20,6 +20,11 @@ const getAllRoles = async (req, res) => {
   }
 };
 
+const getRolePermissions = async (req, res) => {
+  const { role_id } = req.params;
+  
+}
+
 module.exports = {
     createRole,
     getAllRoles
