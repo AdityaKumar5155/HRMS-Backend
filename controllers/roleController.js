@@ -18,18 +18,12 @@ const createRole = async (req, res) => {
 
 const assignPermissionsToRole = async (req, res) => {
   try {
-    checkPermission(req, res, PERMISSIONS.UPDATE_ROLE);
-
     const { role_id, permissions } = req.body;
-
-    // Validate input
     if (!role_id || !permissions || !Array.isArray(permissions)) {
       return res.status(400).json({
         message: 'Role ID and an array of permissions are required',
       });
     }
-
-    // Prepare bulk insert data
     const rolePermissions = permissions.map((permission_id) => ({
       role_id,
       permission_id,
@@ -59,7 +53,6 @@ const assignPermissionsToRole = async (req, res) => {
 
 
 const getRolePermissions = async (req, res) => {
-  checkPermission(req, res, PERMISSIONS.AUDIT_ROLE);
   try {
     const { role_id } = req.params;
     if (!role_id) {
@@ -86,7 +79,6 @@ const getRolePermissions = async (req, res) => {
 
 
 const getAllRoles = async (req, res) => {
-  checkPermission(req, res, PERMISSIONS.AUDIT_ROLE)
   try {
     const allRoles = await roles.findAll();
     res.json({roles: allRoles});
@@ -96,24 +88,23 @@ const getAllRoles = async (req, res) => {
 };
 
 const updateRole = async (req, res) => {
-  checkPermission(req, res, PERMISSIONS.UPDATE_ROLE)
   const { role_id } = req.params;
-const { role_name } = req.body;
+  const { role_name } = req.body;
 
-// Check for missing fields
-if (!role_id || !role_name) {
-  return res.status(400).json({ message: 'Role ID and role name are required' });
-}
+  // Check for missing fields
+  if (!role_id || !role_name) {
+    return res.status(400).json({ message: 'Role ID and role name are required' });
+  }
 
-try {
-  // Update the role
-  await roles.update({ role_name },{ where: { role_id } });
+  try {
+    // Update the role
+    await roles.update({ role_name },{ where: { role_id } });
 
-  return res.status(200).json({ message: 'Role updated successfully' });
-} catch (error) {
-  console.error('Error updating role:', error);
-  return res.status(500).json({ message: 'An error occurred while updating the role' });
-}
+    return res.status(200).json({ message: 'Role updated successfully' });
+  } catch (error) {
+    console.error('Error updating role:', error);
+    return res.status(500).json({ message: 'An error occurred while updating the role' });
+  }
 }
 
 module.exports = {
