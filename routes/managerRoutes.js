@@ -1,8 +1,15 @@
 const express = require('express');
 const router = express.Router();
-const { getManagerPermissions } = require('../controllers/managerController');
+const { getManagerPermissions, createManager, updateManager, getAllManagers, getProfile, getManager } = require('../controllers/managerController');
 const { authMiddleware } = require('../middlewares/authMiddleware');
+const { checkPermission } = require('../services/CheckPermission');
+const { PERMISSIONS } = require('../constants');
 
-router.get('/register', authMiddleware ,getManagerPermissions);
+router.get('/permissions', authMiddleware, checkPermission(PERMISSIONS.AUDIT_MANAGER) ,getManagerPermissions);
+router.post('/create', authMiddleware, checkPermission(PERMISSIONS.CREATE_MANAGER), createManager);
+router.put('/update/:managerId', authMiddleware, checkPermission(PERMISSIONS.UPDATE_MANAGER), updateManager);
+router.get('/all', authMiddleware, checkPermission(PERMISSIONS.AUDIT_MANAGER), getAllManagers);
+router.get('/profile', authMiddleware, getProfile);
+router.get('/:managerId', authMiddleware, getManager)
 
 module.exports = router;

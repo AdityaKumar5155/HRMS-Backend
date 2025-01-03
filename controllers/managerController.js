@@ -1,10 +1,8 @@
-const { PERMISSIONS } = require("../constants");
-const { checkPermission } = require("../services/CheckPermission");
 const { managers } = require("../models");
 
 const getManagerPermissions = async (req, res) => {
-    const id = checkPermission(req, res, PERMISSIONS.AUDIT_MANAGER)
     try {
+        const { id } = req.user;
         const permissionsArray = req.permissions;
         
         const response = {
@@ -20,7 +18,6 @@ const getManagerPermissions = async (req, res) => {
 };
 
 const createManager = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.CREATE_MANAGER)
     const { first_name, last_name, email, password, designation, department } = req.body;
     if (!first_name ||!last_name ||!email ||!password ||!designation ||!department) {
       return res.status(400).json({ message: 'Missing required fields' });
@@ -45,7 +42,6 @@ const createManager = async (req, res) => {
 }
 
 const updateManager = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.UPDATE_MANAGER)
     try {
         const { managerId } = req.params;
         const { first_name, last_name, email, password, designation, department } = req.body;
@@ -65,7 +61,6 @@ const updateManager = async (req, res) => {
 }
 
 const getAllManagers = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.AUDIT_EMPLOYEE);
     try {
       const allManagers = await managers.findAll({
         attributes: ['manager_id', 'firstName', 'lastName']
@@ -95,7 +90,6 @@ const getProfile = async (req, res) => {
 }
 
 const getManager = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.AUDIT_MANAGER)
     try {
       const { managerId } = req.params;
       const manager = await managers.findByPk(managerId, {
