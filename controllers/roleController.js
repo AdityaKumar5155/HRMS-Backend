@@ -107,15 +107,7 @@ if (!role_id || !role_name) {
 
 try {
   // Update the role
-  const [updatedCount] = await roles.update(
-    { role_name },
-    { where: { role_id } }
-  );
-
-  // Check if the role was updated
-  if (updatedCount === 0) {
-    return res.status(404).json({ message: 'Role not found or no changes made' });
-  }
+  await roles.update({ role_name },{ where: { role_id } });
 
   return res.status(200).json({ message: 'Role updated successfully' });
 } catch (error) {
