@@ -1,9 +1,6 @@
-const { PERMISSIONS } = require('../constants');
 const { roles, role_permissions, permissions } = require('../models');
-const { checkPermission } = require('../services/CheckPermission');
 
 const createRole = async (req, res) => {
-  checkPermission(req, res, PERMISSIONS.CREATE_ROLE)
   const { role_name } = req.body;
   if (!role_name) {
     return res.status(400).json({ message: 'Role name is required' });
