@@ -11,6 +11,6 @@ router.post('/create', authMiddleware, checkPermission(PERMISSIONS.CREATE_MANAGE
 router.put('/update/:managerId', authMiddleware, checkPermission(PERMISSIONS.UPDATE_MANAGER), updateManager);
 router.get('/all', authMiddleware, checkPermission(PERMISSIONS.AUDIT_MANAGER), getAllManagers);
 router.get('/profile', authMiddleware, getProfile);
-router.get('/:managerId', authMiddleware, getManager);
+router.get('/:managerId', authMiddleware, checkPermission(PERMISSIONS.AUDIT_MANAGER), getManager);
 
 module.exports = router;
