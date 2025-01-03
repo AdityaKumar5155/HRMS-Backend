@@ -12,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       this.belongsToMany(models.roles, { through: models.role_permissions, foreignKey : 'permission_id', otherKey: 'role_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
     }
-    
+
   }
   permissions.init({
     permission_id: {
@@ -31,7 +31,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     updatedAt: {
       type: DataTypes.DATE,
-      defaultValue: sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
+      onUpdate: 'CURRENT_TIMESTAMP'
     }
   }, {
     sequelize,

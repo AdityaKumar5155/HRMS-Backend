@@ -95,9 +95,39 @@ const getAllRoles = async (req, res) => {
   }
 };
 
+const updateRole = async (req, res) => {
+  checkPermission(req, res, PERMISSIONS.UPDATE_ROLE)
+  const { role_id } = req.params;
+const { role_name } = req.body;
+
+// Check for missing fields
+if (!role_id || !role_name) {
+  return res.status(400).json({ message: 'Role ID and role name are required' });
+}
+
+try {
+  // Update the role
+  const [updatedCount] = await roles.update(
+    { role_name },
+    { where: { role_id } }
+  );
+
+  // Check if the role was updated
+  if (updatedCount === 0) {
+    return res.status(404).json({ message: 'Role not found or no changes made' });
+  }
+
+  return res.status(200).json({ message: 'Role updated successfully' });
+} catch (error) {
+  console.error('Error updating role:', error);
+  return res.status(500).json({ message: 'An error occurred while updating the role' });
+}
+}
+
 module.exports = {
     createRole,
     getAllRoles,
     assignPermissionsToRole,
-    getRolePermissions
+    getRolePermissions,
+    updateRole
 }

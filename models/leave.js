@@ -45,7 +45,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     updatedAt: {
       type: DataTypes.DATE,
-      defaultValue: sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMPP'),
+      onUpdate: 'CURRENT_TIMESTAMP'
     }
   }, {
     sequelize,
