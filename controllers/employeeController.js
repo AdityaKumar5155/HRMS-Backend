@@ -1,8 +1,5 @@
 const { employees } = require('../models');
-const { PERMISSIONS } = require('../constants');
-const {checkPermission} = require('../services/CheckPermission');
 const getAllEmployees = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.AUDIT_EMPLOYEE);
     try {
       const allEmployees = await employees.findAll({
         attributes: ['employee_id', 'firstName', 'lastName']
@@ -32,7 +29,6 @@ const getAllEmployees = async (req, res) => {
   }
 
   const createEmployee = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.CREATE_EMPLOYEE);
     const { first_name, last_name, email, password, designation, department } = req.body;
     if (!first_name ||!last_name ||!email ||!password ||!designation ||!department) {
       return res.status(400).json({ message: 'Missing required fields' });
@@ -56,7 +52,6 @@ const getAllEmployees = async (req, res) => {
   };
   
   const updateEmployee = async (req, res) => {
-    checkPermission(req, res, PERMISSIONS.UPDATE_EMPLOYEE);
     try {
       const { employeeId } = req.params;
       const updatedData = req.body;
