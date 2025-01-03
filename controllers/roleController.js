@@ -104,10 +104,25 @@ const updateRole = async (req, res) => {
   }
 }
 
+const deleteRole = async (req, res) => {
+  try{
+    const { role_id } = req.params;
+    if (!role_id) {
+      return res.status(400).json({ message: 'Role ID is required' });
+    }
+    await roles.destroy({ where: { role_id } });
+    return res.status(200).json({ message: 'Role deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting role:', error);
+    return res.status(500).json({ message: 'An error occurred while deleting the role' });
+  }
+}
+
 module.exports = {
     createRole,
     getAllRoles,
     assignPermissionsToRole,
     getRolePermissions,
-    updateRole
+    updateRole,
+    deleteRole
 }
