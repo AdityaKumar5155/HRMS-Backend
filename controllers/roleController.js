@@ -1,31 +1,87 @@
-const { Role } = require('../models');
+const { PERMISSIONS } = require('../constants');
+const { roles, role_permissions } = require('../models');
+const { checkPermission } = require('../services/CheckPermission');
 
 const createRole = async (req, res) => {
+  checkPermission(req, res, PERMISSIONS.CREATE_ROLE)
   const { role_name } = req.body;
-
+  if (!role_name) {
+    return res.status(400).json({ message: 'Role name is required' });
+  }
   try {
-    const newRole = await Role.create({ role_name });
+    const newRole = await roles.create({ role_name });
     res.status(201).json({ message: 'Role created successfully', role: newRole });
   } catch (err) {
     res.status(500).json({ message: 'Error creating role', error: err.message });
   }
 };
 
-const getAllRoles = async (req, res) => {
+const assignPermissionsToRole = async (req, res) => {
   try {
-    const roles = await Role.findAll();
-    res.json(roles);
+    checkPermission(req, res, PERMISSIONS.UPDATE_ROLE);
+
+    const { role_id, permissions } = req.body;
+
+    // Validate input
+    if (!role_id || !permissions || !Array.isArray(permissions)) {
+      return res.status(400).json({
+        message: 'Role ID and an array of permissions are required',
+      });
+    }
+
+    // Prepare bulk insert data
+    const rolePermissions = permissions.map((permission_id) => ({
+      role_id,
+      permission_id,
+    }));
+
+    // Transaction for atomic operation
+    const transaction = await sequelize.transaction();
+    try {
+      await role_permissions.bulkCreate(rolePermissions, { transaction });
+      await transaction.commit();
+
+      return res.status(200).json({
+        message: 'Permissions assigned successfully',
+      });
+    } catch (err) {
+      await transaction.rollback();
+      throw err;
+    }
+  } catch (err) {
+    console.error('Error assigning permissions:', err);
+    return res.status(500).json({
+      message: 'Error assigning permissions',
+      error: err.message,
+    });
+  }
+};
+
+
+const getRolePermissions = async (req, res) => {
+  checkPermission(req, res, PERMISSIONS.AUDIT_ROLE);
+  try {
+    const { role_id } = req.params;
+    const rolePermissions = await role_permissions.findAll({
+      where: { role_id },
+      include: [{ model: permissions }],
+    });
+  }
+}
+
+
+const getAllRoles = async (req, res) => {
+  checkPermission(req, res, PERMISSIONS.AUDIT_ROLE)
+  try {
+    const allRoles = await roles.findAll();
+    res.json({roles: allRoles});
   } catch (err) {
     res.status(500).json({ message: 'Error fetching roles', error: err.message });
   }
 };
 
-const getRolePermissions = async (req, res) => {
-  const { role_id } = req.params;
-  
-}
-
 module.exports = {
     createRole,
-    getAllRoles
+    getAllRoles,
+    assignPermissionsToRole
 }
