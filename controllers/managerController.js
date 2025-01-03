@@ -1,4 +1,4 @@
-const { managers } = require("../models");
+const { managers, manager_role } = require("../models");
 
 const getManagerPermissions = async (req, res) => {
     try {
@@ -104,11 +104,48 @@ const getManager = async (req, res) => {
     }
   }
 
+  const assignRolesToManager = async (req, res) => {
+    try {
+      const { manager_id, roles } = req.body;
+      if (!manager_id || !roles || !Array.isArray(roles)) {
+        return res.status(400).json({
+          message: 'Manager ID and an array of roles are required',
+        });
+      }
+      const managerRoles = roles.map((role_id) => ({
+        manager_id,
+        role_id,
+      }));
+  
+      // Transaction for atomic operation
+      const transaction = await sequelize.transaction();
+      try {
+        await manager_role.bulkCreate(managerRoles, { transaction });
+        await transaction.commit();
+  
+        return res.status(200).json({
+          message: 'Roles assigned successfully',
+        });
+      } catch (err) {
+        await transaction.rollback();
+        throw err;
+      }
+    } catch (err) {
+      console.error('Error assigning roles:', err);
+      return res.status(500).json({
+        message: 'Error assigning roles',
+        error: err.message,
+      });
+    }
+  };
+  
+
 module.exports = {
     getManagerPermissions,
     createManager,
     updateManager,
     getAllManagers,
     getProfile,
-    getManager
+    getManager,
+    assignRolesToManager
 };
