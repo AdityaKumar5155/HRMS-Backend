@@ -15,7 +15,7 @@ app.use('/manager', require('./routes/managerRoutes'));
 // app.use('/employees', require('./routes/employeeRoutes'));
 // app.use('/leaves', require('./routes/leaveRoutes'));
 // app.use('/payroll', require('./routes/payrollRoutes'));
-// app.use('/roles', require('./routes/roleRoutes'));
+app.use('/roles', require('./routes/roleRoutes'));
 // app.use('/attendance', require('./routes/attendanceRoutes'));
 // app.use('/announcements', require('./routes/announcementRoutes'));
 

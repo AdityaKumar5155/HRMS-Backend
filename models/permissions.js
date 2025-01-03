@@ -12,6 +12,7 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       this.belongsToMany(models.roles, { through: models.role_permissions, foreignKey : 'permission_id', otherKey: 'role_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
     }
+    
   }
   permissions.init({
     permission_id: {

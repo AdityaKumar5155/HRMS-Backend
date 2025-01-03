@@ -1,5 +1,5 @@
 const { PERMISSIONS } = require('../constants');
-const { roles, role_permissions } = require('../models');
+const { roles, role_permissions, permissions } = require('../models');
 const { checkPermission } = require('../services/CheckPermission');
 
 const createRole = async (req, res) => {
@@ -62,10 +62,25 @@ const getRolePermissions = async (req, res) => {
   checkPermission(req, res, PERMISSIONS.AUDIT_ROLE);
   try {
     const { role_id } = req.params;
-    const rolePermissions = await role_permissions.findAll({
+    if (!role_id) {
+      return res.status(400).json({ message: 'Role ID is required' });
+    }
+    const rolePermissions = await roles.findOne({
       where: { role_id },
-      include: [{ model: permissions }],
-    });
+      include: {
+        model: permissions,
+        attributes: ['permission_id', 'permission_name'],
+        through: {
+          model: role_permissions,
+          attributes: [] // Exclude intermediate table attributes if not needed
+        },
+      },
+    });    
+    const permissionsArray = rolePermissions?.permissions || [];
+    res.json({ permissions: permissionsArray });
+  } catch (err) {
+    console.error('Error fetching role permissions:', err);
+    return res.status(500).json({ message: 'Error fetching role permissions', error: err.message });
   }
 }
 
@@ -83,5 +98,6 @@ const getAllRoles = async (req, res) => {
 module.exports = {
     createRole,
     getAllRoles,
-    assignPermissionsToRole
+    assignPermissionsToRole,
+    getRolePermissions
 }

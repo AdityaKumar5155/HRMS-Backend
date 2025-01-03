@@ -1,11 +1,12 @@
-// const express = require('express');
-// const router = express.Router();
-// const roleController = require('../controllers/roleController');
-// const {authMiddleware} = require('../middlewares/authMiddleware');
+const express = require('express');
+const router = express.Router();
+const {createRole, getAllRoles, getRolePermissions} = require('../controllers/roleController');
+const {authMiddleware} = require('../middlewares/authMiddleware');
 
-// router.use(authMiddleware);
+router.use(authMiddleware);
 
-// router.post('/create', roleController.createRole);
-// router.get('/', roleController.getAllRoles);
+router.post('/create', createRole);
+router.get('/', getAllRoles);
+router.get('/permissions/:role_id', authMiddleware ,getRolePermissions)
 
-// module.exports = router;
+module.exports = router;
