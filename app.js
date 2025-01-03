@@ -18,7 +18,7 @@ app.use('/employees', require('./routes/employeeRoutes'));
 app.use('/roles', require('./routes/roleRoutes'));
 // app.use('/attendance', require('./routes/attendanceRoutes'));
 // app.use('/announcements', require('./routes/announcementRoutes'));
-app.use('/permissions', require('./routes/permissionsRoutes'));
+app.use('/permissions', require('./routes/permissionRoutes'));
 
 sequelize.authenticate()
 
