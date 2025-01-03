@@ -75,7 +75,7 @@ const getRolePermissions = async (req, res) => {
           attributes: [] // Exclude intermediate table attributes if not needed
         },
       },
-    });    
+    });
     const permissionsArray = rolePermissions?.permissions || [];
     res.json({ permissions: permissionsArray });
   } catch (err) {
