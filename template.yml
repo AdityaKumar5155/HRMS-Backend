@@ -20,10 +20,13 @@ Parameters:
     Type: String
   JwtSecret:
     Type: String
-  
-  
 
 Resources:
+  S3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: ftst-hrms-backend-sam
+
   ApiGateway:
     Type: AWS::Serverless::Api
     Properties:
@@ -31,6 +34,7 @@ Resources:
 
   AppFunction:
     Type: AWS::Serverless::Function
+    DependsOn: S3Bucket # Ensures bucket creation before deploying this Lambda
     Properties:
       Handler: app.handler
       Runtime: nodejs20.x
@@ -67,3 +71,6 @@ Outputs:
     Description: API Gateway endpoint URL
     Value:
       Fn::Sub: https://${ApiGateway}.execute-api.${AWS::Region}.amazonaws.com/api/
+  S3BucketName:
+    Description: Name of the created S3 bucket
+    Value: !Ref S3Bucket
