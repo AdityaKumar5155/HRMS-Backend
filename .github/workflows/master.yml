@@ -38,7 +38,7 @@ jobs:
               AwsAccessKeyId=${{ vars.AWS_ACCESS_KEY_ID_ }} \
               AwsRegion=ap-south-1 \
               AwsSecretAccessKey=${{ vars.AWS_SECRET_ACCESS_KEY_ }} \
-              NodeEnv=${{ vars.NODE_ENV }}
+              NodeEnv=${{ vars.NODE_ENV }} \
               DbHost=${{ vars.DB_HOST }} \
               DbName=${{ vars.DB_NAME }} \
               DbPassword=${{ vars.DB_PASSWORD }} \
