@@ -1,11 +1,12 @@
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const bodyParser = require('body-parser');
 const serverless = require('serverless-http');
 const { sequelize } = require('./models');
 
 const app = express();
-
+app.use(cors());
 // Middleware
 app.use(bodyParser.json());
 
