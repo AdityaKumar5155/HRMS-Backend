@@ -8,20 +8,10 @@ provider:
   region: ap-south-1
   stage: api
   environment:
-    # AWS_ACCESS_KEY_ID_ : ${env:AWS_ACCESS_KEY_ID_}
-    # AWS_REGION_ : ${env:AWS_REGION_}
-    # AWS_SECRET_ACCESS_KEY_ : ${env:AWS_SECRET_ACCESS_KEY_}
-    # CONTACT_EMAIL : ${env:CONTACT_EMAIL}
-    # CONTACT_SERVICE_EMAIL : ${env:CONTACT_SERVICE_EMAIL}
     DB_HOST : ${env:DB_HOST}
     DB_NAME : ${env:DB_NAME}
     DB_PASSWORD : ${env:DB_PASSWORD}
     DB_USER : ${env:DB_USER}
-    # EMAIL_HOST : ${env:EMAIL_HOST}
-    # EMAIL_PASS : ${env:EMAIL_PASS}
-    # EMAIL_PORT : ${env:EMAIL_PORT}
-    # EMAIL_SECURE : ${env:EMAIL_SECURE}
-    # EMAIL_USER : ${env:EMAIL_USER}
     JWT_SECRET : ${env:JWT_SECRET}
 functions:
   app:
