@@ -10,7 +10,7 @@ const createAnnouncement = async (req, res) => {
       date: new Date(),
     });
 
-    res.status(201).json({ message: 'Announcement created successfully', announcement : newAnnouncement });
+    res.status(200).json({ message: 'Announcement created successfully', announcement : newAnnouncement, success: true });
   } catch (err) {
     res.status(500).json({ message: 'Error creating announcement', error: err.message });
   }
