@@ -4,7 +4,7 @@ const getAllEmployees = async (req, res) => {
       const allEmployees = await employees.findAll({
         attributes: ['employee_id', 'firstName', 'lastName']
       });
-      res.json({employees : allEmployees});
+      res.json({employees : allEmployees, success: true});
     } catch (err) {
       res.status(500).json({ message: 'Error fetching employees', error: err.message });
     }
@@ -22,7 +22,7 @@ const getAllEmployees = async (req, res) => {
       if (!employeeProfile) {
         return res.status(404).json({ message: 'Employee not found' });
       }
-      res.json({ profile : employeeProfile });
+      res.json({ profile : employeeProfile, success: true });
     } catch (err) {
       res.status(500).json({ message: 'Error fetching employee', error: err.message });
     }
@@ -45,7 +45,7 @@ const getAllEmployees = async (req, res) => {
         department,
       });
   
-      res.status(201).json({ message: 'User registered successfully', user: newUser });
+      res.status(200).json({ message: 'User registered successfully', user: newUser, success: true });
     } catch (err) {
       res.status(500).json({ message: 'Error registering user', error: err.message });
     }
@@ -56,7 +56,7 @@ const getAllEmployees = async (req, res) => {
       const { employeeId } = req.params;
       const updatedData = req.body;
       await employees.update(updatedData, { where: { employee_id: employeeId } });
-      res.json({ message: 'Employee updated successfully' });
+      res.json({ message: 'Employee updated successfully', success : true });
     } catch (err) {
       res.status(500).json({ message: 'Error updating employee', error: err.message });
     }
@@ -71,7 +71,7 @@ const getAllEmployees = async (req, res) => {
       if (!employee) {
         return res.status(404).json({ message: 'Employee not found' });
       }
-      res.json({ employee : employee });
+      res.json({ employee : employee, success : true });
     } catch (err) {
       res.status(500).json({ message: 'Error fetching employee', error: err.message });
     }

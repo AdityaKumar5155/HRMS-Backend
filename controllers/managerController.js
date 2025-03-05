@@ -35,7 +35,7 @@ const createManager = async (req, res) => {
         is_manager: true
       });
   
-      res.status(201).json({ message: 'Manager created successfully', user: newUser });
+      res.status(200).json({ message: 'Manager created successfully', user: newUser, success : true });
     } catch (err) {
       res.status(500).json({ message: 'Error creating manager', error: err.message });
     }
@@ -54,7 +54,7 @@ const updateManager = async (req, res) => {
             designation,
             department
           }, { where: { manager_id: managerId } });
-        res.json({ message: 'Manager updated successfully' });
+        res.json({ message: 'Manager updated successfully', success: true });
       } catch (err) {
         res.status(500).json({ message: 'Error updating manager', error: err.message });
       }
@@ -65,7 +65,7 @@ const getAllManagers = async (req, res) => {
       const allManagers = await managers.findAll({
         attributes: ['manager_id', 'firstName', 'lastName']
       });
-      res.json({managers : allManagers});
+      res.json({managers : allManagers, success: true});
     } catch (err) {
       res.status(500).json({ message: 'Error fetching managers', error: err.message });
     }
@@ -83,7 +83,7 @@ const getProfile = async (req, res) => {
       if (!managerProfile) {
         return res.status(404).json({ message: 'Manager not found' });
       }
-      res.json({ profile : managerProfile });
+      res.json({ profile : managerProfile, success: true});
     } catch (err) {
       res.status(500).json({ message: 'Error fetching manager', error: err.message });
     }
@@ -98,7 +98,7 @@ const getManager = async (req, res) => {
       if (!manager) {
         return res.status(404).json({ message: 'Manager not found' });
       }
-      res.json({ manager : manager });
+      res.json({ manager : manager, success: true });
     } catch (err) {
       res.status(500).json({ message: 'Error fetching manager', error: err.message });
     }
@@ -125,6 +125,7 @@ const getManager = async (req, res) => {
   
         return res.status(200).json({
           message: 'Roles assigned successfully',
+          success: true,
         });
       } catch (err) {
         await transaction.rollback();

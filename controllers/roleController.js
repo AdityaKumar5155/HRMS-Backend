@@ -7,7 +7,7 @@ const createRole = async (req, res) => {
   }
   try {
     const newRole = await roles.create({ role_name });
-    res.status(201).json({ message: 'Role created successfully', role: newRole });
+    res.status(200).json({ message: 'Role created successfully', role: newRole, success : true });
   } catch (err) {
     res.status(500).json({ message: 'Error creating role', error: err.message });
   }
@@ -34,6 +34,7 @@ const assignPermissionsToRole = async (req, res) => {
 
       return res.status(200).json({
         message: 'Permissions assigned successfully',
+        success: true,
       });
     } catch (err) {
       await transaction.rollback();
@@ -67,7 +68,7 @@ const getRolePermissions = async (req, res) => {
       },
     });
     const permissionsArray = rolePermissions?.permissions || [];
-    res.json({ permissions: permissionsArray });
+    res.json({ permissions: permissionsArray, success: true });
   } catch (err) {
     console.error('Error fetching role permissions:', err);
     return res.status(500).json({ message: 'Error fetching role permissions', error: err.message });
@@ -78,7 +79,7 @@ const getRolePermissions = async (req, res) => {
 const getAllRoles = async (req, res) => {
   try {
     const allRoles = await roles.findAll();
-    res.json({roles: allRoles});
+    res.json({roles: allRoles, success : true});
   } catch (err) {
     res.status(500).json({ message: 'Error fetching roles', error: err.message });
   }
@@ -97,7 +98,7 @@ const updateRole = async (req, res) => {
     // Update the role
     await roles.update({ role_name },{ where: { role_id } });
 
-    return res.status(200).json({ message: 'Role updated successfully' });
+    return res.status(200).json({ message: 'Role updated successfully', success : true });
   } catch (error) {
     console.error('Error updating role:', error);
     return res.status(500).json({ message: 'An error occurred while updating the role' });
@@ -111,7 +112,7 @@ const deleteRole = async (req, res) => {
       return res.status(400).json({ message: 'Role ID is required' });
     }
     await roles.destroy({ where: { role_id } });
-    return res.status(200).json({ message: 'Role deleted successfully' });
+    return res.status(200).json({ message: 'Role deleted successfully', success: true });
   } catch (error) {
     console.error('Error deleting role:', error);
     return res.status(500).json({ message: 'An error occurred while deleting the role' });

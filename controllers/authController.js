@@ -31,7 +31,7 @@ const loginManager = async (req, res) => {
     if (!validPassword) return res.status(400).json({ message: 'Invalid password' });
 
     const token = jwt.sign({ id: user.manager_id, is_manager: true }, process.env.JWT_SECRET, { expiresIn: '1h' });
-    res.json({ token });
+    res.json({ token, message: 'Login successful', success: true });
   } catch (err) {
     res.status(500).json({ message: 'Error fetching user', error: err.message });
   }
@@ -40,7 +40,7 @@ const loginManager = async (req, res) => {
 const validateToken = async (req, res) => {
   const user = req.user;
   if (!user) return res.status(401).json({ message: 'Unauthorized' });
-  res.json({user})
+  res.json({user, success : true, message : 'Token Validated'})
 }
 
 module.exports = {
