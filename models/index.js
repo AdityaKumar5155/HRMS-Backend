@@ -16,7 +16,8 @@ if (env === 'production') {
     process.env.DB_PASSWORD,
     {
       host: process.env.DB_HOST,
-      dialect: config.dialect,
+      dialect: 'mysql',
+      timezone: '+05:30'
     }
   );
 } else {
