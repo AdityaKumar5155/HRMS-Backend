@@ -20,13 +20,28 @@ jobs:
           aws-secret-access-key: ${{ vars.AWS_SECRET_ACCESS_KEY_ }}
           aws-region: ap-south-1
 
-      - name: Install SAM CLI
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Construct DATABASE_URL
         run: |
-          pip install aws-sam-cli
+          echo "DATABASE_URL=mysql://${{ vars.DB_USER }}:${{ vars.DB_PASSWORD }}@${{ vars.DB_HOST }}:3306/${{ vars.DB_NAME }}" >> $GITHUB_ENV
+
+      - name: Run Sequelize Migrations
+        run: npx sequelize-cli db:migrate
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+
+      - name: Install SAM CLI
+        run: pip install aws-sam-cli
 
       - name: Build SAM Application
-        run: |
-          sam build
+        run: sam build
 
       - name: Deploy SAM Application
         run: |
