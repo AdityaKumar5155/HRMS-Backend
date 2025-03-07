@@ -33,7 +33,7 @@ jobs:
           echo "DATABASE_URL=mysql://${{ vars.DB_USER }}:${{ vars.DB_PASSWORD }}@${{ vars.DB_HOST }}:3306/${{ vars.DB_NAME }}" >> $GITHUB_ENV
 
       - name: Run Sequelize Migrations
-        run: sequelize db:migrate --url ${{ env.DATABASE_URL}}
+        run: npx sequelize-cli db:migrate --url ${{ env.DATABASE_URL}}
         env:
           DATABASE_URL: ${{ env.DATABASE_URL }}
 
