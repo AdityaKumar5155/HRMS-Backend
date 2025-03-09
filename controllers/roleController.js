@@ -1,4 +1,5 @@
 const { roles, role_permissions, permissions } = require('../models');
+const { sequelize } = require('../models'); 
 
 const createRole = async (req, res) => {
   const { role_name } = req.body;
@@ -15,39 +16,58 @@ const createRole = async (req, res) => {
 
 const assignPermissionsToRole = async (req, res) => {
   try {
-    const { role_id, permissions } = req.body;
+    const { role_id } = req.params;
+    const { permissions } = req.body;
+
     if (!role_id || !permissions || !Array.isArray(permissions)) {
       return res.status(400).json({
-        message: 'Role ID and an array of permissions are required',
+        message: "Role ID and an array of permissions are required",
       });
     }
+
     const rolePermissions = permissions.map((permission_id) => ({
       role_id,
       permission_id,
     }));
 
-    // Transaction for atomic operation
+    // Start a transaction
     const transaction = await sequelize.transaction();
     try {
-      await role_permissions.bulkCreate(rolePermissions, { transaction });
+      // Step 1: Remove all old permissions for the role
+      await role_permissions.destroy({
+        where: { role_id },
+        transaction,
+      });
+
+      // Step 2: Insert new permissions
+      if (rolePermissions.length > 0) {
+        await role_permissions.bulkCreate(rolePermissions, { transaction });
+      }
+
+      // Commit the transaction
       await transaction.commit();
 
       return res.status(200).json({
-        message: 'Permissions assigned successfully',
+        message: "Permissions assigned successfully",
         success: true,
       });
     } catch (err) {
       await transaction.rollback();
-      throw err;
+      console.error("Transaction failed:", err);
+      return res.status(500).json({
+        message: "Error assigning permissions",
+        error: err.message,
+      });
     }
   } catch (err) {
-    console.error('Error assigning permissions:', err);
+    console.error("Error assigning permissions:", err);
     return res.status(500).json({
-      message: 'Error assigning permissions',
+      message: "Error assigning permissions",
       error: err.message,
     });
   }
 };
+
 
 
 const getRolePermissions = async (req, res) => {
