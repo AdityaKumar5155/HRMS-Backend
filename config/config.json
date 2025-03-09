@@ -5,7 +5,10 @@
     "database": "ftst_hrms",
     "host": "127.0.0.1",
     "dialect": "mysql",
-    "timezone": "+05:30"
+    "timezone": "-05:30",
+    "dialectOptions": {
+      "useUTC": false
+    }
   },
   "test": {
     "username": "root",

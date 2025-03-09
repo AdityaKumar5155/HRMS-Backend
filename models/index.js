@@ -17,7 +17,7 @@ if (env === 'production') {
     {
       host: process.env.DB_HOST,
       dialect: 'mysql',
-      timezone: '+05:30'
+      timezone: '-05:30'
     }
   );
 } else {
