@@ -18,7 +18,7 @@ module.exports = {
         onDelete: 'CASCADE',
       },
       createdAt: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       }
     });

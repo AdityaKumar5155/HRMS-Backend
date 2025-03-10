@@ -21,10 +21,10 @@ module.exports = {
         type: Sequelize.STRING(50),
       },
       start_date: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
       },
       end_date: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
       },
       manager_id: {
         type: Sequelize.INTEGER,
@@ -40,11 +40,11 @@ module.exports = {
         defaultValue: 'Pending',
       },
       createdAt: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       }
     });

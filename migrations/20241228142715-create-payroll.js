@@ -39,14 +39,14 @@ module.exports = {
         type: Sequelize.STRING(255),
       },
       payment_date: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
       },
       createdAt: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
-        type: 'TIMESTAMP',
+        type: Sequelize.DATE,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       }
     });

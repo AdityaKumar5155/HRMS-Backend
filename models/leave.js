@@ -38,10 +38,18 @@ module.exports = (sequelize, DataTypes) => {
     status: {
       type: DataTypes.ENUM('Pending', 'Approved', 'Rejected'),
       defaultValue: 'Pending',
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMPP'),
+      onUpdate: 'CURRENT_TIMESTAMP'
     }
   }, {
     sequelize,
-    timestamps: true,
     modelName: 'leave',
   });
   return leave;
