@@ -21,10 +21,18 @@ module.exports = (sequelize, DataTypes) => {
     permission_id: {
       type: DataTypes.INTEGER,
       primaryKey: true
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
+      onUpdate: 'CURRENT_TIMESTAMP'
     }
   }, {
     sequelize,
-    timestamps: true,
     modelName: 'role_permissions',
   });
   return role_permissions;

@@ -21,10 +21,13 @@ module.exports = (sequelize, DataTypes) => {
     },
     employee_id: {
       type: DataTypes.INTEGER
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
     }
   }, {
     sequelize,
-    timestamps: true,
     modelName: 'attendance',
   });
   return attendance;

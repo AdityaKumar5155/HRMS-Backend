@@ -21,27 +21,6 @@ app.use('/roles', require('./routes/roleRoutes'));
 // app.use('/announcements', require('./routes/announcementRoutes'));
 app.use('/permissions', require('./routes/permissionRoutes'));
 
-sequelize.authenticate();
-// const initializeDB = async () => {
-//     try {
-//         await sequelize.authenticate();
-//         await sequelize.query("SET time_zone = '+05:30';");
-//         console.log('Database connected successfully');
-        
+sequelize.authenticate()
 
-//     } catch (error) {
-//         console.error('Error connecting to the database:', error);
-//     }
-// }
-
-// initializeDB().then(()=>{
-//     app.listen(3000,()=>{
-//         console.log('Server is running on port 3000');
-//     });
-// })
-
-// exports.handler = serverless(app);
-
-app.listen(3000,()=>{
-    console.log('Server is running on port 3000');
-});
+exports.handler = serverless(app);
