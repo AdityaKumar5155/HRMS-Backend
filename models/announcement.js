@@ -31,17 +31,10 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.TEXT,
       allowNull: false,
     },
-    createdAt: {
-      type: DataTypes.DATE,
-      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      defaultValue: sequelize.literal('CURRENT_TIMESTAMP'),
-      onUpdate: 'CURRENT_TIMESTAMP'
-    }
+    
   }, {
     sequelize,
+    timestamps: true,
     modelName: 'announcement',
   });
   return announcement;

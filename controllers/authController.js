@@ -14,7 +14,7 @@ const loginEmployee = async (req, res) => {
     const validPassword = await bcrypt.compare(password, user.password_hash);
     if (!validPassword) return res.status(400).json({ message: 'Invalid password' });
 
-    const token = jwt.sign({ id: user.employee_id, is_manager: false }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign({ id: user.employee_id, is_manager: false }, process.env.JWT_SECRET, { expiresIn: '24h' });
     res.json({ token });
   } catch (err) {
     res.status(500).json({ message: 'Error logging in', error: err.message });
@@ -30,7 +30,7 @@ const loginManager = async (req, res) => {
     const validPassword = await bcrypt.compare(password, user.password_hash);
     if (!validPassword) return res.status(400).json({ message: 'Invalid password' });
 
-    const token = jwt.sign({ id: user.manager_id, is_manager: true }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign({ id: user.manager_id, is_manager: true }, process.env.JWT_SECRET, { expiresIn: '24h' });
     res.json({ token, message: 'Login successful', success: true });
   } catch (err) {
     res.status(500).json({ message: 'Error fetching user', error: err.message });
