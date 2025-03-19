@@ -1,63 +1,165 @@
 'use strict';
-const {
-  Model
-} = require('sequelize');
+const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-  class employees extends Model {
-    /**
-     * Helper method for defining associations.
-     * This method is not a part of Sequelize lifecycle.
-     * The `models/index` file will call this method automatically.
-     */
+  class Employees extends Model {
     static associate(models) {
-      this.hasMany(models.attendance, { foreignKey : 'employee_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
-      this.hasMany(models.leave, { foreignKey : 'employee_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
-      this.hasMany(models.payroll, { foreignKey : 'employee_id', onDelete : 'CASCADE', onUpdate : 'CASCADE' } )
-      this.belongsTo(models.department, {
-        foreignKey: 'department_id',
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
-      })
-      this.belongsTo(models.designation, {
-        foreignKey: 'designation_id',
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
-      })
+      this.belongsTo(models.Departments, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Designations, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Processes, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Branches, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Shifts, { foreignKey: 'shift_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
-  employees.init({
+
+  Employees.init({
     employee_id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
+      type: DataTypes.STRING,
       primaryKey: true,
+      allowNull: false,
     },
     first_name: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING,
       allowNull: false,
     },
     last_name: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    mobile: {
+      type: DataTypes.STRING,
       allowNull: false,
     },
     email: {
-      type: DataTypes.STRING(150),
-      allowNull: false,
-      unique: true
-    },
-    password_hash: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.STRING,
       allowNull: false,
     },
-    
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: true,
+    address: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
+    city: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    state: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    pincode: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    country: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    aadhaar: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    aadhaar_doc_url: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    pan: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    pan_doc_url: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    tan : {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    tan_doc_url: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    photo_doc_url: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    qualification: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    dob: {
+      type: DataTypes.DATEONLY,
+      allowNull: false,
+    },
+    secondary_education_doc_url : {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    intermediate_education_doc_url: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    graduation_doc_url : {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    post_graduation_doc_url : {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    passbook_doc_url : {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    experience_doc_url : {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    last_three_month_salary_doc_url : {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      get() {
+        return UTCtoIST(this.getDataValue('createdAt'));
+      }
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      get() {
+        return UTCtoIST(this.getDataValue('updatedAt'));
+      }
     }
   }, {
     sequelize,
     timestamps: true,
-    modelName: 'employees',
+    modelName: 'Employees',
   });
-  return employees;
+
+  // Auto-generate `Department_id` before creation
+  Employees.beforeCreate(async (employee, options) => {
+    return sequelize.transaction(async (t) => {
+      // Lock the latest announcement row to prevent concurrent modifications
+      const lastEmployee = await Employees.findOne({
+        order: [['employee_id', 'DESC']],
+        lock: t.LOCK.UPDATE, // Lock the row
+        transaction: t,
+      });
+  
+      const idPrefix = "EMP";
+      const initialId = "001";
+      let newId = idPrefix + initialId;
+  
+      if (lastEmployee) {
+        const lastIdNumber = parseInt(lastEmployee.employee_id.substring(idPrefix.length));
+        newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
+      }
+  
+      employee.employee_id = newId;
+    });
+  });
+
+  return Employees;
 };
