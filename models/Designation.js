@@ -1,16 +1,70 @@
+'use strict';
+const { Model } = require('sequelize');
+
 module.exports = (sequelize, DataTypes) => {
-    const Designation = sequelize.define('Designation', {
-        designation_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-        designation_name: DataTypes.STRING,
-        dept_id: DataTypes.INTEGER
-    }, {
-        timestamps: false
+  class Designations extends Model {
+    static associate(models) {
+      this.belongsTo(models.Departments, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+    }
+  }
+
+  Designations.init({
+    designation_id: {
+      type: DataTypes.STRING,
+      primaryKey: true,
+      allowNull: false,
+    },
+    designation_name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    designation_description: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      get() {
+        return UTCtoIST(this.getDataValue('createdAt'));
+      }
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      get() {
+        return UTCtoIST(this.getDataValue('updatedAt'));
+      }
+    }
+  }, {
+    sequelize,
+    timestamps: true,
+    modelName: 'Designations',
+  });
+
+  // Auto-generate `Department_id` before creation
+  Designations.beforeCreate(async (designation, options) => {
+    return sequelize.transaction(async (t) => {
+      // Lock the latest announcement row to prevent concurrent modifications
+      const lastDesignation = await Designations.findOne({
+        order: [['designation_id', 'DESC']],
+        lock: t.LOCK.UPDATE, // Lock the row
+        transaction: t,
+      });
+  
+      const idPrefix = "DESIG";
+      const initialId = "001";
+      let newId = idPrefix + initialId;
+  
+      if (lastDesignation) {
+        const lastIdNumber = parseInt(lastDesignation.designation_id.substring(idPrefix.length));
+        newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
+      }
+  
+      designation.designation_id = newId;
     });
+  });
 
-    Designation.associate = (models) => {
-        Designation.belongsTo(models.Department, { foreignKey: 'dept_id' });
-        Designation.hasMany(models.Employee, { foreignKey: 'designation_id' });
-    };
-
-    return Designation;
+  return Designations;
 };

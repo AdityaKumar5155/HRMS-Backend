@@ -4,9 +4,9 @@ const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Branches extends Model {
     static associate(models) {
-      this.belongsTo(models.Employee, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.belongsTo(models.Designation, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.belongsTo(models.Process, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Designations, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Processes, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
@@ -61,23 +61,26 @@ module.exports = (sequelize, DataTypes) => {
   });
 
   // Auto-generate `Department_id` before creation
-  Branches.beforeCreate(async (department, options) => {
-    const lastDepartment = await Branches.findOne({
-      order: [['branch_id', 'DESC']], // Get the last inserted Department
+  Branches.beforeCreate(async (branch, options) => {
+    return sequelize.transaction(async (t) => {
+      // Lock the latest announcement row to prevent concurrent modifications
+      const lastBranch = await Branches.findOne({
+        order: [['branch_id', 'DESC']],
+        lock: t.LOCK.UPDATE, // Lock the row
+        transaction: t,
+      });
+  
+      const idPrefix = "BR";
+      const initialId = "001";
+      let newId = idPrefix + initialId;
+  
+      if (lastBranch) {
+        const lastIdNumber = parseInt(lastBranch.branch_id.substring(idPrefix.length));
+        newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
+      }
+  
+      branch.branch_id = newId;
     });
-
-    const idPrefix = "BR";
-    const initialId = "001";
-
-    let firstId = idPrefix+initialId; // Default first ID
-
-    if (lastDepartment) {
-      const lastIdNumber = parseInt(lastDepartment.department_id.substring(1)); // Extract numeric part
-      const nextIdNumber = lastIdNumber + 1;
-      firstId = `${idPrefix}${nextIdNumber.toString().padStart(initialId.length, '0')}`; // Format to A001, A002...
-    }
-
-    department.department_id = firstId; // Assign new ID
   });
 
   return Branches;
