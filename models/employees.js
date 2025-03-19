@@ -141,7 +141,7 @@ module.exports = (sequelize, DataTypes) => {
   // Auto-generate `Department_id` before creation
   Employees.beforeCreate(async (employee, options) => {
     return sequelize.transaction(async (t) => {
-      // Lock the latest announcement row to prevent concurrent modifications
+      // Lock the latest announcement row to prevent concurrent modifications.
       const lastEmployee = await Employees.findOne({
         order: [['employee_id', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
