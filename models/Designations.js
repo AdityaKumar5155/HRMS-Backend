@@ -1,6 +1,6 @@
 'use strict';
 const { Model } = require('sequelize');
-
+const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Designations extends Model {
     static associate(models) {
