@@ -14,6 +14,16 @@ module.exports = (sequelize, DataTypes) => {
       this.hasMany(models.attendance, { foreignKey : 'employee_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
       this.hasMany(models.leave, { foreignKey : 'employee_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
       this.hasMany(models.payroll, { foreignKey : 'employee_id', onDelete : 'CASCADE', onUpdate : 'CASCADE' } )
+      this.belongsTo(models.department, {
+        foreignKey: 'department_id',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.designation, {
+        foreignKey: 'designation_id',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
     }
   }
   employees.init({
@@ -39,12 +49,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING(255),
       allowNull: false,
     },
-    designation: {
-      type: DataTypes.STRING(100),
-    },
-    department: {
-      type: DataTypes.STRING(100),
-    },
+    
     is_active: {
       type: DataTypes.BOOLEAN,
       defaultValue: true,
