@@ -3,7 +3,7 @@ const {
   Model
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
-  class manager_role extends Model {
+  class Employee_Roles extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
@@ -13,19 +13,19 @@ module.exports = (sequelize, DataTypes) => {
       // define association here
     }
   }
-  manager_role.init({
+  Employee_Roles.init({
     role_id: {
       type: DataTypes.INTEGER,
       primaryKey: true
     },
-    manager_id: {
-      type: DataTypes.INTEGER,
+    employee_id: {
+      type: DataTypes.STRING,
       primaryKey: true
     }
   }, {
     sequelize,
-    timestamps: true,
-    modelName: 'manager_role',
+    timestamps: false,
+    modelName: 'Employee_Roles',
   });
-  return manager_role;
+  return Employee_Roles;
 };
