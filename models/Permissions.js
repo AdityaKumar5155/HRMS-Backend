@@ -3,18 +3,17 @@ const {
   Model
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
-  class permissions extends Model {
+  class Permissions extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      this.belongsToMany(models.roles, { through: models.role_permissions, foreignKey : 'permission_id', otherKey: 'role_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
+      this.belongsToMany(models.Roles, {through: models.Role_Permissions, foreignKey : 'permission_id', otherKey: 'role_id' , onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
     }
-
   }
-  permissions.init({
+  Permissions.init({
     permission_id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
@@ -27,8 +26,9 @@ module.exports = (sequelize, DataTypes) => {
     }
   }, {
     sequelize,
-    timestamps: true,
-    modelName: 'permissions',
+    timestamps: false,
+    modelName: 'Permissions',
   });
-  return permissions;
+
+  return Permissions;
 };
