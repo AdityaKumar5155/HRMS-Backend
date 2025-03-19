@@ -46,27 +46,5 @@ module.exports = (sequelize, DataTypes) => {
     modelName: 'Roles',
   });
 
-  Roles.beforeCreate(async (role, options) => {
-    return sequelize.transaction(async (t) => {
-      // Lock the latest announcement row to prevent concurrent modifications
-      const lastRole = await Roles.findOne({
-        order: [['role_id', 'DESC']],
-        lock: t.LOCK.UPDATE, // Lock the row
-        transaction: t,
-      });
-  
-      const idPrefix = "ROLE";
-      const initialId = "001";
-      let newId = idPrefix + initialId;
-  
-      if (lastRole) {
-        const lastIdNumber = parseInt(lastRole.role_id.substring(idPrefix.length));
-        newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
-      }
-  
-      role.role_id = newId;
-    });
-  });
-
   return Roles;
 };
