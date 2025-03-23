@@ -8,7 +8,8 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.Designations, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Processes, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Branches, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.belongsTo(models.Shifts, { foreignKey: 'shift_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Announcements, { foreignKey: 'announcement_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsToMany(models.Roles, { foreignKey: 'employee_id', otherKey: 'role_id', through: models.Employee_Roles, onDelete: 'CASCADE', onUpdate: 'CASCADE '})
     }
   }
 
@@ -60,7 +61,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     aadhaar_doc_url: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     pan: {
       type: DataTypes.STRING,
@@ -68,7 +69,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     pan_doc_url: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     tan : {
       type: DataTypes.STRING,
@@ -76,11 +77,11 @@ module.exports = (sequelize, DataTypes) => {
     },
     tan_doc_url: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     photo_doc_url: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     qualification: {
       type: DataTypes.STRING,
@@ -92,11 +93,11 @@ module.exports = (sequelize, DataTypes) => {
     },
     secondary_education_doc_url : {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     intermediate_education_doc_url: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     graduation_doc_url : {
       type: DataTypes.STRING,
@@ -108,7 +109,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     passbook_doc_url : {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     experience_doc_url : {
       type: DataTypes.STRING,
@@ -117,6 +118,25 @@ module.exports = (sequelize, DataTypes) => {
     last_three_month_salary_doc_url : {
       type: DataTypes.STRING,
       allowNull: true,
+    },
+    is_superadmin : {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    on_leave: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    is_active: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false
     },
     createdAt: {
       type: DataTypes.DATE,

@@ -12,7 +12,6 @@ app.use(bodyParser.json());
 
 // Routes
 app.use('/auth', require('./routes/authRoutes'));
-app.use('/manager', require('./routes/managerRoutes'));
 app.use('/employees', require('./routes/employeeRoutes'));
 // app.use('/leaves', require('./routes/leaveRoutes'));
 // app.use('/payroll', require('./routes/payrollRoutes'));
@@ -26,7 +25,7 @@ sequelize.authenticate();
 //     try {
 //         await sequelize.authenticate();
 //         await sequelize.query("SET time_zone = '+05:30';");
-//         console.log('Database connected successfully');
+//         
         
 
 //     } catch (error) {
@@ -36,7 +35,7 @@ sequelize.authenticate();
 
 // initializeDB().then(()=>{
 //     app.listen(3000,()=>{
-//         console.log('Server is running on port 3000');
+//         
 //     });
 // })
 

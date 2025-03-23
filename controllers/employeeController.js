@@ -1,8 +1,8 @@
-const { employees } = require('../models');
+const { Employees, Employee_Roles } = require('../models');
 const getAllEmployees = async (req, res) => {
     try {
-      const allEmployees = await employees.findAll({
-        attributes: ['employee_id', 'firstName', 'lastName']
+      const allEmployees = await Employees.findAll({
+        attributes: ['employee_id', 'first_name', 'last_name']
       });
       res.json({employees : allEmployees, success: true});
     } catch (err) {
@@ -11,13 +11,10 @@ const getAllEmployees = async (req, res) => {
   };
 
   const getProfile = async (req, res) => {
-    const {id, is_manager} = req.user;
-    if (is_manager) {
-        return res.status(403).json({ message: 'Forbidden' });
-    }
+    const {id} = req.user;
     try {
-      const employeeProfile = await employees.findByPk(id , {
-        attributes: ['employee_id', 'firstName', 'lastName', 'email', 'designation', 'department']
+      const employeeProfile = await Employees.findByPk(id , {
+        attributes: ['employee_id', 'first_name', 'last_name', 'email']
       });
       if (!employeeProfile) {
         return res.status(404).json({ message: 'Employee not found' });
@@ -36,11 +33,11 @@ const getAllEmployees = async (req, res) => {
     try {
       const hashedPassword = await bcrypt.hash(password, 10);
   
-      const newUser = await employees.create({
+      const newUser = await Employees.create({
         first_name,
         last_name,
         email,
-        password_hash: hashedPassword,
+        password: hashedPassword,
         designation,
         department,
       });
@@ -55,7 +52,7 @@ const getAllEmployees = async (req, res) => {
     try {
       const { employeeId } = req.params;
       const updatedData = req.body;
-      await employees.update(updatedData, { where: { employee_id: employeeId } });
+      await Employees.update(updatedData, { where: { employee_id: employeeId } });
       res.json({ message: 'Employee updated successfully', success : true });
     } catch (err) {
       res.status(500).json({ message: 'Error updating employee', error: err.message });
@@ -65,7 +62,7 @@ const getAllEmployees = async (req, res) => {
   const getEmployee = async (req, res) => {
     try {
       const { employeeId } = req.params;
-      const employee = await employees.findByPk(employeeId, {
+      const employee = await Employees.findByPk(employeeId, {
         attributes: ['employee_id', 'first_name', 'last_name']
       });
       if (!employee) {
@@ -77,10 +74,66 @@ const getAllEmployees = async (req, res) => {
     }
   }
 
+const getEmployeePermissions = async (req, res) => {
+    try {
+        const { id } = req.user;
+        const permissionsArray = req.permissions;
+        const response = {
+            permissions: permissionsArray,
+            employee_id: id,
+        }
+
+        res.json({ response: response });
+    } catch (error) {
+        console.error('Error fetching employee permissions:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+  const assignRolesToEmployee = async (req, res) => {
+    try {
+      const { employee_id, roles } = req.body;
+      if (!employee_id || !roles || !Array.isArray(roles)) {
+        return res.status(400).json({
+          message: 'Employee ID and an array of roles are required',
+        });
+      }
+      const employeeRoles = roles.map((role_id) => ({
+        employee_id,
+        role_id,
+      }));
+  
+      // Transaction for atomic operation
+      const transaction = await sequelize.transaction();
+      try {
+        await Employee_Roles.bulkCreate(employeeRoles, { transaction });
+        await transaction.commit();
+  
+        return res.status(200).json({
+          message: 'Roles assigned successfully',
+          success: true,
+        });
+      } catch (err) {
+        await transaction.rollback();
+        throw err;
+      }
+    } catch (err) {
+      console.error('Error assigning roles:', err);
+      return res.status(500).json({
+        message: 'Error assigning roles',
+        error: err.message,
+      });
+    }
+  };
+
+
+
 module.exports = {
     getAllEmployees,
     updateEmployee,
     getProfile,
     createEmployee,
-    getEmployee
+    getEmployee,
+    getEmployeePermissions,
+    assignRolesToEmployee
 }

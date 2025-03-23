@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { getAllPermissions } = require('../controllers/permissionController');
 const {authMiddleware} = require('../middlewares/authMiddleware');
-const { checkPermission } = require('../services/CheckPermission');
+const { checkPermission } = require('../middlewares/checkPermission');
 const { PERMISSIONS } = require('../constants');
 
 router.use(authMiddleware);

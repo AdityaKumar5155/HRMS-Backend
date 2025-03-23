@@ -1,4 +1,4 @@
-const { roles, role_permissions, permissions } = require('../models');
+const { Roles, Role_Permissions, Permissions } = require('../models');
 const { sequelize } = require('../models'); 
 
 const createRole = async (req, res) => {
@@ -7,7 +7,7 @@ const createRole = async (req, res) => {
     return res.status(400).json({ message: 'Role name is required' });
   }
   try {
-    const newRole = await roles.create({ role_name });
+    const newRole = await Roles.create({ role_name });
     res.status(200).json({ message: 'Role created successfully', role: newRole, success : true });
   } catch (err) {
     res.status(500).json({ message: 'Error creating role', error: err.message });
@@ -34,14 +34,14 @@ const assignPermissionsToRole = async (req, res) => {
     const transaction = await sequelize.transaction();
     try {
       // Step 1: Remove all old permissions for the role
-      await role_permissions.destroy({
+      await Role_Permissions.destroy({
         where: { role_id },
         transaction,
       });
 
       // Step 2: Insert new permissions
       if (rolePermissions.length > 0) {
-        await role_permissions.bulkCreate(rolePermissions, { transaction });
+        await Role_Permissions.bulkCreate(rolePermissions, { transaction });
       }
 
       // Commit the transaction
@@ -76,18 +76,18 @@ const getRolePermissions = async (req, res) => {
     if (!role_id) {
       return res.status(400).json({ message: 'Role ID is required' });
     }
-    const rolePermissions = await roles.findOne({
+    const rolePermissions = await Roles.findOne({
       where: { role_id },
       include: {
-        model: permissions,
+        model: Permissions,
         attributes: ['permission_id', 'permission_name'],
         through: {
-          model: role_permissions,
+          model: Role_Permissions,
           attributes: [] // Exclude intermediate table attributes if not needed
         },
       },
     });
-    const permissionsArray = rolePermissions?.permissions || [];
+    const permissionsArray = rolePermissions?.Permissions || [];
     res.json({ permissions: permissionsArray, success: true });
   } catch (err) {
     console.error('Error fetching role permissions:', err);
@@ -98,7 +98,7 @@ const getRolePermissions = async (req, res) => {
 
 const getAllRoles = async (req, res) => {
   try {
-    const allRoles = await roles.findAll();
+    const allRoles = await Roles.findAll();
     res.json({roles: allRoles, success : true});
   } catch (err) {
     res.status(500).json({ message: 'Error fetching roles', error: err.message });
@@ -116,7 +116,7 @@ const updateRole = async (req, res) => {
 
   try {
     // Update the role
-    await roles.update({ role_name },{ where: { role_id } });
+    await Roles.update({ role_name },{ where: { role_id } });
 
     return res.status(200).json({ message: 'Role updated successfully', success : true });
   } catch (error) {
@@ -131,7 +131,7 @@ const deleteRole = async (req, res) => {
     if (!role_id) {
       return res.status(400).json({ message: 'Role ID is required' });
     }
-    await roles.destroy({ where: { role_id } });
+    await Roles.destroy({ where: { role_id } });
     return res.status(200).json({ message: 'Role deleted successfully', success: true });
   } catch (error) {
     console.error('Error deleting role:', error);

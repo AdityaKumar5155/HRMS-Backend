@@ -1,41 +1,46 @@
 'use strict';
+
 /** @type {import('sequelize-cli').Migration} */
+
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('announcements', {
-      announcement_id: {
-        type: Sequelize.INTEGER,
-        autoIncrement: true,
+    await queryInterface.createTable('Designations', {
+      designation_id: {
+        type: Sequelize.STRING,
         primaryKey: true,
-      },
-      manager_id: {
-        type: Sequelize.INTEGER,
-        references: {
-          model: 'employees',
-          key: 'employee_id',
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
-      },
-      title: {
-        type: Sequelize.STRING(200),
         allowNull: false,
       },
-      message: {
+      designation_name: {
+        type: Sequelize.STRING,
+        allowNull: false,
+      },
+      designation_description: {
         type: Sequelize.TEXT,
         allowNull: false,
       },
+      department_id: {
+        type: Sequelize.STRING,
+        references: {
+          model: 'Departments',
+          key: 'department_id',
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+      },
       createdAt: {
         type: 'TIMESTAMP',
+        allowNull: false,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
         type: 'TIMESTAMP',
+        allowNull: false,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
-      }
+      },
     });
   },
+
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('announcements');
+    await queryInterface.dropTable('Designations');
   }
 };

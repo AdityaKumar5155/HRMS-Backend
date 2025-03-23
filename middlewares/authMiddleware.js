@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const {getManagerPermissionsService} = require('../services/GetManagerPermissionsService');
+const {GetEmployeePermissionsService} = require('../services/GetEmployeePermissionsService');
 require('dotenv').config();
 
 const authMiddleware = async (req, res, next) => {
@@ -9,10 +9,8 @@ const authMiddleware = async (req, res, next) => {
   try {
     const verified = jwt.verify(token, process.env.JWT_SECRET);
     req.user = verified;
-    if (verified?.is_manager){
-        const permissionsArray = await getManagerPermissionsService(verified?.id)
-        req.permissions = permissionsArray;
-    }
+    const permissionsArray = await GetEmployeePermissionsService(verified?.id)
+    req.permissions = permissionsArray;
     next();
   } catch (err) {
     res.status(400).json({ message: 'Invalid Token' });
