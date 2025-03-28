@@ -144,6 +144,15 @@ module.exports = {
           key: 'branch_id',
         },
         onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
+      payroll_id: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Payrolls',
+          key: 'payroll_id',
+        },
+        onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       },
       is_superadmin: {
