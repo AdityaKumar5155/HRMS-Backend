@@ -10,14 +10,14 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.Branches, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.hasMany(models.Announcements, { foreignKey: 'announcement_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsToMany(models.Roles, { foreignKey: 'employee_id', otherKey: 'role_id', through: models.Employee_Roles, onDelete: 'CASCADE', onUpdate: 'CASCADE '})
+      this.belongsTo(models.Payrolls, { foreignKey: 'payroll_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
   Employees.init({
     employee_id: {
       type: DataTypes.STRING,
-      primaryKey: true,
-      allowNull: false,
+      primaryKey: true
     },
     first_name: {
       type: DataTypes.STRING,
@@ -169,7 +169,7 @@ module.exports = (sequelize, DataTypes) => {
       });
   
       const idPrefix = "EMP";
-      const initialId = "001";
+      const initialId = "100001";
       let newId = idPrefix + initialId;
   
       if (lastEmployee) {

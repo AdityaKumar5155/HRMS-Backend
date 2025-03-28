@@ -12,8 +12,7 @@ module.exports = (sequelize, DataTypes) => {
   Processes.init({
     process_id: {
       type: DataTypes.STRING,
-      primaryKey: true,
-      allowNull: false,
+      primaryKey: true
     },
     process_name: {
       type: DataTypes.STRING,

@@ -9,16 +9,22 @@ const app = express();
 app.use(cors());
 // Middleware
 app.use(bodyParser.json());
+const authRoutes = require('./routes/authRoutes');
+const employeesRoutes = require('./routes/employeeRoutes')
+const rolesRoutes = require('./routes/roleRoutes')
+const permissionRoutes = require('./routes/permissionRoutes')
+const s3Routes = require('./routes/s3Routes')
 
 // Routes
-app.use('/auth', require('./routes/authRoutes'));
-app.use('/employees', require('./routes/employeeRoutes'));
+app.use('/auth', authRoutes);
+app.use('/employees', employeesRoutes);
 // app.use('/leaves', require('./routes/leaveRoutes'));
-// app.use('/payroll', require('./routes/payrollRoutes'));
-app.use('/roles', require('./routes/roleRoutes'));
+app.use('/payrolls', require('./routes/payrollRoutes'));
+app.use('/roles', rolesRoutes);
 // app.use('/attendance', require('./routes/attendanceRoutes'));
 // app.use('/announcements', require('./routes/announcementRoutes'));
-app.use('/permissions', require('./routes/permissionRoutes'));
+app.use('/permissions', permissionRoutes);
+app.use('/s3', s3Routes)
 
 sequelize.authenticate();
 // const initializeDB = async () => {
@@ -44,3 +50,5 @@ sequelize.authenticate();
 app.listen(3000,()=>{
     console.log('Server is running on port 3000');
 });
+
+// exports.handler = serverless(app);

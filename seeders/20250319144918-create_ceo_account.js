@@ -6,7 +6,7 @@ module.exports = {
   up: async (queryInterface, Sequelize) => {
     await queryInterface.bulkInsert('Employees', [
       { 
-        employee_id : 'EMP001', 
+        employee_id : 'EMP100001', 
         first_name : 'Tejash', 
         last_name : 'Parekh', 
         mobile : '9876543210' ,

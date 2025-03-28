@@ -11,8 +11,7 @@ module.exports = (sequelize, DataTypes) => {
   Branches.init({
     branch_id: {
       type: DataTypes.STRING,
-      primaryKey: true,
-      allowNull: false,
+      primaryKey: true
     },
     branch_name: {
       type: DataTypes.STRING,

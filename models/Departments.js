@@ -13,8 +13,7 @@ module.exports = (sequelize, DataTypes) => {
   Departments.init({
     department_id: {
       type: DataTypes.STRING,
-      primaryKey: true,
-      allowNull: false,
+      primaryKey: true
     },
     department_name: {
       type: DataTypes.STRING,

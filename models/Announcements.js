@@ -11,8 +11,7 @@ module.exports = (sequelize, DataTypes) => {
   Announcements.init({
     announcement_id: {
       type: DataTypes.STRING,
-      primaryKey: true,
-      allowNull: false,
+      primaryKey: true
     },
     title: {
       type: DataTypes.STRING(200),

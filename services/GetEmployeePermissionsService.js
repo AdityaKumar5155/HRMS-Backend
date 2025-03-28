@@ -27,7 +27,7 @@ const GetEmployeePermissionsService = async (id) => {
 
         // Handle case where the employee or permissions are not found
         if (!employeePermissions) {
-            return res.status(404).json({ message: 'Employee not found'});
+            throw new Error('Employee not found');
         }
 
         // Extract permissions into an array of strings

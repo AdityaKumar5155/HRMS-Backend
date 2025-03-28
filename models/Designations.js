@@ -12,8 +12,7 @@ module.exports = (sequelize, DataTypes) => {
   Designations.init({
     designation_id: {
       type: DataTypes.STRING,
-      primaryKey: true,
-      allowNull: false,
+      primaryKey: true
     },
     designation_name: {
       type: DataTypes.STRING,
