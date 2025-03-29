@@ -5,17 +5,17 @@ module.exports = (sequelize, DataTypes) => {
   class Departments extends Model {
     static associate(models) {
       this.hasMany(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.hasMany(models.Designations, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.hasMany(models.Processes, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Designations, { foreignKey: 'id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Processes, { foreignKey: 'id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
   Departments.init({
-    department_id: {
+    id: {
       type: DataTypes.STRING,
       primaryKey: true
     },
-    department_name: {
+    name: {
       type: DataTypes.STRING,
       allowNull: false,
     },
@@ -48,7 +48,7 @@ module.exports = (sequelize, DataTypes) => {
     return sequelize.transaction(async (t) => {
       // Lock the latest announcement row to prevent concurrent modifications
       const lastDepartment = await Departments.findOne({
-        order: [['department_id', 'DESC']],
+        order: [['id', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
         transaction: t,
       });
@@ -58,11 +58,11 @@ module.exports = (sequelize, DataTypes) => {
       let newId = idPrefix + initialId;
   
       if (lastDepartment) {
-        const lastIdNumber = parseInt(lastDepartment.department_id.substring(idPrefix.length));
+        const lastIdNumber = parseInt(lastDepartment.id.substring(idPrefix.length));
         newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
       }
   
-      department.department_id = newId;
+      department.id = newId;
     });
   });
 

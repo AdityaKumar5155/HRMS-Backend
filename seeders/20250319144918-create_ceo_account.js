@@ -20,7 +20,7 @@ module.exports = {
         aadhaar: '123456789012', 
         pan: 'ABCDE1234E',
         tan: 'XXXXXXXXX',
-        qualification: 'Ph.D',
+        qualification_id: 1,
         dob: '1990-05-12',
         department_id: 'DEPT001',
         designation_id: 'DESIG001',

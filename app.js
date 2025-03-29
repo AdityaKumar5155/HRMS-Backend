@@ -14,10 +14,18 @@ const employeesRoutes = require('./routes/employeeRoutes')
 const rolesRoutes = require('./routes/roleRoutes')
 const permissionRoutes = require('./routes/permissionRoutes')
 const s3Routes = require('./routes/s3Routes')
+const departmentRoutes = require('./routes/departmentRoutes')
+const designationRoutes = require('./routes/designationRoutes')
+const processRoutes = require('./routes/processRoutes');
+const qualificationRoutes = require('./routes/qualificationRoutes')
 
 // Routes
 app.use('/auth', authRoutes);
 app.use('/employees', employeesRoutes);
+app.use('/departments', departmentRoutes)
+app.use('/designations', designationRoutes)
+app.use('/processes', processRoutes);
+app.use('/qualifications', qualificationRoutes);
 // app.use('/leaves', require('./routes/leaveRoutes'));
 app.use('/payrolls', require('./routes/payrollRoutes'));
 app.use('/roles', rolesRoutes);

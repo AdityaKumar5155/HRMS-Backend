@@ -21,13 +21,13 @@ const getGetSignedUrl = async (req, res) => {
 }
 
 const getPutSignedUrl = async (req, res) => {
-    const { filename, filetype, isPublic } = req.body;
+    const { filename, filetype, isPrivate } = req.body;
     const params = {
         Bucket: process.env.S3_BUCKET_NAME_,
         Key: filename,
         Expires: 60,
         ContentType: filetype,
-        ACL: isPublic?'public-read':'private'
+        ACL: isPrivate?'private':'public-read'
     };
 
     try {

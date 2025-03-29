@@ -16,12 +16,12 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Roles.init({
-    role_id: {
+    id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true,
     },
-    role_name: {
+    name: {
       type: DataTypes.STRING(100),
       allowNull: false,
       unique: true

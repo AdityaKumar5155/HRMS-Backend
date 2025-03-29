@@ -6,7 +6,7 @@ const GetEmployeePermissionsService = async (id) => {
             include: [
                 {
                     model: Roles,
-                    attributes: ['role_name'], // Include role details if needed
+                    attributes: ['name'], // Include role details if needed
                     through: {
                         model: Employee_Roles,
                         attributes: [], // Exclude through table attributes

@@ -4,17 +4,17 @@ const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Designations extends Model {
     static associate(models) {
-      this.belongsTo(models.Departments, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Departments, { foreignKey: 'id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.hasMany(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
   Designations.init({
-    designation_id: {
+    name: {
       type: DataTypes.STRING,
       primaryKey: true
     },
-    designation_name: {
+    name: {
       type: DataTypes.STRING,
       allowNull: false,
     },
@@ -47,7 +47,7 @@ module.exports = (sequelize, DataTypes) => {
     return sequelize.transaction(async (t) => {
       // Lock the latest announcement row to prevent concurrent modifications
       const lastDesignation = await Designations.findOne({
-        order: [['designation_id', 'DESC']],
+        order: [['name', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
         transaction: t,
       });
@@ -57,11 +57,11 @@ module.exports = (sequelize, DataTypes) => {
       let newId = idPrefix + initialId;
   
       if (lastDesignation) {
-        const lastIdNumber = parseInt(lastDesignation.designation_id.substring(idPrefix.length));
+        const lastIdNumber = parseInt(lastDesignation.name.substring(idPrefix.length));
         newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
       }
   
-      designation.designation_id = newId;
+      designation.name = newId;
     });
   });
 

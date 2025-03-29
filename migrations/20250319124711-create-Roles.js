@@ -5,12 +5,12 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Roles', {
-      role_id: {
+      id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
-      role_name: {
+      name: {
         type: Sequelize.STRING(100),
         allowNull: false,
         unique: true,

@@ -4,13 +4,14 @@ const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Employees extends Model {
     static associate(models) {
-      this.belongsTo(models.Departments, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.belongsTo(models.Designations, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Departments, { foreignKey: 'department_id' , onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Designations, { foreignKey: 'designation_id' ,onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Processes, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Branches, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.hasMany(models.Announcements, { foreignKey: 'announcement_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsToMany(models.Roles, { foreignKey: 'employee_id', otherKey: 'role_id', through: models.Employee_Roles, onDelete: 'CASCADE', onUpdate: 'CASCADE '})
       this.belongsTo(models.Payrolls, { foreignKey: 'payroll_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Qualifications, { foreignKey: 'qualification_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' })
     }
   }
 
@@ -34,6 +35,7 @@ module.exports = (sequelize, DataTypes) => {
     email: {
       type: DataTypes.STRING,
       allowNull: false,
+      unique: true
     },
     address: {
       type: DataTypes.TEXT,
@@ -82,10 +84,6 @@ module.exports = (sequelize, DataTypes) => {
     photo_doc_url: {
       type: DataTypes.STRING,
       allowNull: true,
-    },
-    qualification: {
-      type: DataTypes.STRING,
-      allowNull: false,
     },
     dob: {
       type: DataTypes.DATEONLY,

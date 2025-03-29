@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
 
   Payroll_Components.init(
     {
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+      },
       payroll_field: {
         type: DataTypes.STRING(100),
         allowNull: false,

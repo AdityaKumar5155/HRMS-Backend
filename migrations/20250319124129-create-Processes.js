@@ -5,12 +5,12 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Processes', {
-      process_id: {
+      id: {
         type: Sequelize.STRING,
         primaryKey: true,
         allowNull: false,
       },
-      process_name: {
+      name: {
         type: Sequelize.STRING,
         allowNull: false,
       },
@@ -22,7 +22,7 @@ module.exports = {
         type: Sequelize.STRING,
         references: {
           model: 'Departments',
-          key: 'department_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',

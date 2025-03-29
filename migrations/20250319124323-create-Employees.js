@@ -25,6 +25,7 @@ module.exports = {
       email: {
         type: Sequelize.STRING,
         allowNull: false,
+        unique: true
       },
       address: {
         type: Sequelize.TEXT,
@@ -74,9 +75,14 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: true,
       },
-      qualification: {
-        type: Sequelize.STRING,
-        allowNull: false,
+      qualification_id: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Qualifications',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
       },
       dob: {
         type: Sequelize.DATEONLY,
@@ -114,7 +120,7 @@ module.exports = {
         type: Sequelize.STRING,
         references: {
           model: 'Departments',
-          key: 'department_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
@@ -123,7 +129,7 @@ module.exports = {
         type: Sequelize.STRING,
         references: {
           model: 'Designations',
-          key: 'designation_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
@@ -132,7 +138,7 @@ module.exports = {
         type: Sequelize.STRING,
         references: {
           model: 'Processes',
-          key: 'process_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',

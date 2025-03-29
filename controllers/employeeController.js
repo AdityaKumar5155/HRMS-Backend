@@ -1,4 +1,4 @@
-const { Employees, Employee_Roles, Departments, Designations, Branches, Processes, Roles, sequelize } = require('../models');
+const { Employees, Employee_Roles, Departments, Designations, Branches, Processes, Roles, sequelize, Payrolls, Payroll_Components } = require('../models');
 const bcrypt = require('bcryptjs');
 const { passwordGenerator } = require('../utils/passwordGenerator');
 const getAllEmployees = async (req, res) => {
@@ -25,11 +25,11 @@ const getAllEmployees = async (req, res) => {
           include: [
               {
                   model: Departments,
-                  attributes: ['department_name'],
+                  attributes: ['name'],
               },
               {
                   model: Designations,
-                  attributes: ['designation_name'],
+                  attributes: ['name'],
               },
               {
                   model: Branches,
@@ -37,11 +37,11 @@ const getAllEmployees = async (req, res) => {
               },
               {
                   model: Processes,
-                  attributes: ['process_name'],
+                  attributes: ['name'],
               },
               {
                   model: Roles,
-                  attributes: ['role_id','role_name'],
+                  attributes: ['id','name'],
                   through: { attributes: [] }
               } 
           ],
@@ -84,11 +84,11 @@ const getAllEmployees = async (req, res) => {
         include: [
             {
                 model: Departments,
-                attributes: ['department_name'],
+                attributes: ['name'],
             },
             {
                 model: Designations,
-                attributes: ['designation_name'],
+                attributes: ['name'],
             },
             {
                 model: Branches,
@@ -96,11 +96,11 @@ const getAllEmployees = async (req, res) => {
             },
             {
                 model: Processes,
-                attributes: ['process_name'],
+                attributes: ['name'],
             },
             {
                 model: Roles,
-                attributes: ['role_id','role_name'],
+                attributes: ['id','name'],
                 through: { attributes: [] }
             } 
         ],
@@ -117,32 +117,74 @@ const getAllEmployees = async (req, res) => {
   const createEmployee = async (req, res) => {
     try {
         const {
-            first_name, last_name, mobile, email, address, city, state, pincode, country,
-            aadhaar, aadhaar_doc_url, pan, pan_doc_url, tan, tan_doc_url, photo_doc_url,
-            qualification, dob, secondary_education_doc_url, intermediate_education_doc_url,
-            graduation_doc_url, post_graduation_doc_url, passbook_doc_url, experience_doc_url,
-            last_three_month_salary_doc_url, is_superadmin, on_leave, is_active,
-            department_id, designation_id, process_id, branch_id, role_ids
+            employee_data, role_ids, payroll_data
         } = req.body;
+        const {first_name, last_name, mobile, email, address, city, state, pincode, country,
+          aadhaar, aadhaar_doc, pan, pan_doc, tan, tan_doc, photo,
+          qualification, dob, secondary_education_doc, intermediate_education_doc,
+          graduation_doc, post_graduation_doc, passbook_doc, experience_doc,
+          last_three_month_salary_doc, is_superadmin, on_leave, is_active,
+          department, designation, process, branch} = employee_data;
+        if (!first_name || !last_name || !mobile || !email ){
+          return res.status(400).json({ message: 'Missing Fields', success: false });
+        }
 
+        // START TRANSACTION
+        const transaction = await sequelize.transaction()
+
+        // CREATE PAYROLL IF PROVIDED
+        let payroll_id = null;
+        if (payroll_data) {
+            const payroll = await Payrolls.create({
+                payroll_email : email
+            }, {
+                transaction
+            });
+            console.log(payroll.payroll_id);
+            const payrollComponents = [];
+            Object.keys(payroll_data).map((key)=>{
+              payrollComponents.push({
+                payroll_id: payroll.payroll_id,
+                payroll_field: key,
+                payroll_value: payroll_data[key]
+              })
+            })
+            await Payroll_Components.bulkCreate(payrollComponents, {
+                transaction
+            });
+            payroll_id = payroll?.payroll_id;
+        }
+
+        if (!payroll_id){
+          const payroll = await Payrolls.findOne({
+            where: {
+              payroll_email: email
+            }
+          })
+          payroll_id = payroll?.id;
+        }
+
+        if (!payroll_id) {
+          await transaction.rollback();
+          return res.status(400).json({ message: 'Payroll not provided or found for this employee', success: false });
+        }
+
+        // CREATE EMPLOYEE
         const employeePassword = passwordGenerator();
+        console.log("Employee Password: "+employeePassword)
 
         // Hash password
         const hashedPassword = await bcrypt.hash(employeePassword, 10);
 
-        
-
-        // Create employee inside a transaction
-        // const transaction = await sequelize.transaction();
         const newEmployee = await Employees.create({
             first_name, last_name, mobile, email, address, city, state, pincode, country,
-            aadhaar, aadhaar_doc_url, pan, pan_doc_url, tan, tan_doc_url, photo_doc_url,
-            qualification, dob, secondary_education_doc_url, intermediate_education_doc_url,
-            graduation_doc_url, post_graduation_doc_url, passbook_doc_url, experience_doc_url,
-            last_three_month_salary_doc_url, is_superadmin, on_leave, is_active,
-            password: hashedPassword, department_id, designation_id, process_id, branch_id
+            aadhaar, aadhaar_doc_url : aadhaar_doc, pan, pan_doc_url : pan_doc, tan, tan_doc_url: tan_doc, photo_doc_url: photo,
+            qualification, dob, secondary_education_doc_url : secondary_education_doc, intermediate_education_doc_url : intermediate_education_doc,
+            graduation_doc_url : graduation_doc, post_graduation_doc_url: post_graduation_doc, passbook_doc_url: passbook_doc, experience_doc_url: experience_doc,
+            last_three_month_salary_doc_url: last_three_month_salary_doc, is_superadmin, on_leave, is_active,
+            password: hashedPassword, department_id : department, designation_id: designation, process_id: process, branch_id: "BR001", payroll_id
         }, {
-          // transaction
+          transaction
         });
 
         // Assign roles (if provided)
@@ -152,16 +194,17 @@ const getAllEmployees = async (req, res) => {
                 role_id
             }));
             await Employee_Roles.bulkCreate(roleAssignments, {
-              // transaction
+              transaction
             });
         }
 
-        // await transaction.commit();
+        await transaction.commit();
 
-        res.status(201).json({ message: "Employee created successfully", employee: newEmployee, success: true });
+        res.status(200).json({ message: "Employee created successfully", employee: newEmployee, success: true });
 
     } catch (err) {
         res.status(500).json({ message: 'Error creating employee', error: err.message });
+        throw err
     }
   };
   
@@ -184,11 +227,11 @@ const getAllEmployees = async (req, res) => {
         include: [
           {
               model: Departments,
-              attributes: ['department_name'],
+              attributes: ['name'],
           },
           {
               model: Designations,
-              attributes: ['designation_name'],
+              attributes: ['name'],
           },
           {
               model: Branches,
@@ -196,11 +239,11 @@ const getAllEmployees = async (req, res) => {
           },
           {
               model: Processes,
-              attributes: ['process_name'],
+              attributes: ['name'],
           },
           {
               model: Roles,
-              attributes: ['role_id','role_name'],
+              attributes: ['id','name'],
               through: { attributes: [] }
           } 
       ],

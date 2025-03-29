@@ -5,12 +5,12 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Departments', {
-      department_id: {
+      id: {
         type: Sequelize.STRING,
         primaryKey: true,
         allowNull: false,
       },
-      department_name: {
+      name: {
         type: Sequelize.STRING,
         allowNull: false,
       },

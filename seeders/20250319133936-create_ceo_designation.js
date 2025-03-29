@@ -6,8 +6,8 @@ module.exports = {
   up: async (queryInterface, Sequelize) => {
     await queryInterface.bulkInsert('Designations', [
       { 
-        designation_id: 'DESIG001', 
-        designation_name : 'CEO',
+        id: 'DESIG001', 
+        name : 'CEO',
         designation_description : 'CEO DEPARTMENT',
         department_id: 'DEPT001'
       }
@@ -15,6 +15,6 @@ module.exports = {
   },
 
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.bulkDelete('Designations', { designation_id: 'DESIG001' }, {});
+    await queryInterface.bulkDelete('Designations', { name: 'DESIG001' }, {});
   }
 };

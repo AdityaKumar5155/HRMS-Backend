@@ -4,17 +4,17 @@ const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Processes extends Model {
     static associate(models) {
-      this.belongsTo(models.Departments, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Departments, { foreignKey: 'id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.hasMany(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
   Processes.init({
-    process_id: {
+    id: {
       type: DataTypes.STRING,
       primaryKey: true
     },
-    process_name: {
+    name: {
       type: DataTypes.STRING,
       allowNull: false,
     },
@@ -47,7 +47,7 @@ module.exports = (sequelize, DataTypes) => {
     return sequelize.transaction(async (t) => {
       // Lock the latest announcement row to prevent concurrent modifications
       const lastProcess = await Processes.findOne({
-        order: [['process_id', 'DESC']],
+        order: [['id', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
         transaction: t,
       });
@@ -57,11 +57,11 @@ module.exports = (sequelize, DataTypes) => {
       let newId = idPrefix + initialId;
   
       if (lastProcess) {
-        const lastIdNumber = parseInt(lastProcess.process_id.substring(idPrefix.length));
+        const lastIdNumber = parseInt(lastProcess.id.substring(idPrefix.length));
         newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
       }
   
-      process.process_id = newId;
+      process.id = newId;
     });
   });
 

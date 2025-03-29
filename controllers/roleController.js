@@ -7,7 +7,7 @@ const createRole = async (req, res) => {
     return res.status(400).json({ message: 'Role name is required' });
   }
   try {
-    const newRole = await Roles.create({ role_name });
+    const newRole = await Roles.create({ name : role_name });
     res.status(200).json({ message: 'Role created successfully', role: newRole, success : true });
   } catch (err) {
     res.status(500).json({ message: 'Error creating role', error: err.message });
@@ -77,7 +77,7 @@ const getRolePermissions = async (req, res) => {
       return res.status(400).json({ message: 'Role ID is required' });
     }
     const rolePermissions = await Roles.findOne({
-      where: { role_id },
+      where: { id : role_id },
       include: {
         model: Permissions,
         attributes: ['permission_id', 'permission_name'],
@@ -116,7 +116,7 @@ const updateRole = async (req, res) => {
 
   try {
     // Update the role
-    await Roles.update({ role_name },{ where: { role_id } });
+    await Roles.update({ name : role_name },{ where: { id : role_id } });
 
     return res.status(200).json({ message: 'Role updated successfully', success : true });
   } catch (error) {
@@ -131,7 +131,7 @@ const deleteRole = async (req, res) => {
     if (!role_id) {
       return res.status(400).json({ message: 'Role ID is required' });
     }
-    await Roles.destroy({ where: { role_id } });
+    await Roles.destroy({ where: { id : role_id } });
     return res.status(200).json({ message: 'Role deleted successfully', success: true });
   } catch (error) {
     console.error('Error deleting role:', error);
