@@ -13,6 +13,10 @@ provider:
     DB_PASSWORD : ${env:DB_PASSWORD}
     DB_USER : ${env:DB_USER}
     JWT_SECRET : ${env:JWT_SECRET}
+    AWS_REGION_ : ${env:AWS_REGION_}
+    AWS_ACCESS_KEY_ID : ${env:AWS_ACCESS_KEY_ID_}
+    AWS_SECRET_ACCESS_KEY_ : ${env:AWS_SECRET_ACCESS_KEY_}
+    S3_BUCKET_NAME_ : ${env:S3_BUCKET_NAME_}
 functions:
   app:
     handler: app.handler
