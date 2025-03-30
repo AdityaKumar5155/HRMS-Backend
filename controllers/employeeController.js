@@ -52,7 +52,7 @@ const getAllEmployees = async (req, res) => {
           return res.status(404).json({ message: 'No employees found', success: false });
       }
 
-      res.json({ employees: allEmployees, success: true });
+      res.json({ data: allEmployees, success: true });
   } catch (err) {
       res.status(500).json({ message: 'Error fetching employees', error: err.message });
   }
@@ -108,7 +108,7 @@ const getAllEmployees = async (req, res) => {
       if (!employeeProfile) {
         return res.status(404).json({ message: 'Employee not found' });
       }
-      res.json({ profile : employeeProfile, success: true });
+      res.json({ data : employeeProfile, success: true });
     } catch (err) {
       res.status(500).json({ message: 'Error fetching employee', error: err.message });
     }
@@ -200,7 +200,7 @@ const getAllEmployees = async (req, res) => {
 
         await transaction.commit();
 
-        res.status(200).json({ message: "Employee created successfully", employee: newEmployee, success: true });
+        res.status(200).json({ message: "Employee created successfully", data: newEmployee, success: true });
 
     } catch (err) {
         res.status(500).json({ message: 'Error creating employee', error: err.message });
@@ -251,7 +251,7 @@ const getAllEmployees = async (req, res) => {
       if (!employee) {
         return res.status(404).json({ message: 'Employee not found' });
       }
-      res.json({ employee : employee, success : true });
+      res.json({ data : employee, success : true });
     } catch (err) {
       res.status(500).json({ message: 'Error fetching employee', error: err.message });
     }
@@ -266,7 +266,7 @@ const getEmployeePermissions = async (req, res) => {
             employee_id: id,
         }
 
-        res.json({ response: response });
+        res.json({ data: response, success : true });
     } catch (error) {
         console.error('Error fetching employee permissions:', error);
         res.status(500).json({ message: 'Internal server error' });

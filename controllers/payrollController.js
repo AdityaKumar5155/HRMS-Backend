@@ -24,7 +24,7 @@ const generatePayroll = async (req, res) => {
         await transaction.commit();
         
     
-        res.status(200).json({ message: 'Payroll generated successfully', payroll, success: true });
+        res.status(200).json({ message: 'Payroll generated successfully', data: payroll, success: true });
       } catch (err) {
         await transaction.rollback();
         console.error("Transaction failed:", err);

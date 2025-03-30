@@ -24,7 +24,7 @@ const loginEmployee = async (req, res) => {
 const validateToken = async (req, res) => {
   const user = req.user;
   if (!user) return res.status(401).json({ message: 'Unauthorized' });
-  res.json({user, success : true, message : 'Token Validated'})
+  res.json({data : user, success : true, message : 'Token Validated'})
 }
 
 module.exports = {

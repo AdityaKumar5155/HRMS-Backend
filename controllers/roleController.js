@@ -88,7 +88,7 @@ const getRolePermissions = async (req, res) => {
       },
     });
     const permissionsArray = rolePermissions?.Permissions || [];
-    res.json({ permissions: permissionsArray, success: true });
+    res.json({ data: permissionsArray, success: true });
   } catch (err) {
     console.error('Error fetching role permissions:', err);
     return res.status(500).json({ message: 'Error fetching role permissions', error: err.message });
@@ -99,7 +99,7 @@ const getRolePermissions = async (req, res) => {
 const getAllRoles = async (req, res) => {
   try {
     const allRoles = await Roles.findAll();
-    res.json({roles: allRoles, success : true});
+    res.json({data: allRoles, success : true});
   } catch (err) {
     res.status(500).json({ message: 'Error fetching roles', error: err.message });
   }

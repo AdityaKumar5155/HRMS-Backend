@@ -5,7 +5,7 @@ const getAllPermissions = async (req, res) => {
         attributes: ['id', 'name'],
         order: [['id', 'ASC']]
       });
-      res.json({permissions: allPermissions, success: true});
+      res.json({data: allPermissions, success: true});
     } catch (err) {
       res.status(500).json({ message: 'Error fetching permissions', error: err.message });
     }

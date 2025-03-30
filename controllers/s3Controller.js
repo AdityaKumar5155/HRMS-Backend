@@ -11,7 +11,7 @@ const getGetSignedUrl = async (req, res) => {
     try {
         const downloadURL = await s3.getSignedUrlPromise('getObject', params);
         return res.status(200).json({
-            status: 200, downloadURL
+            status: 200, data : downloadURL
         });
     } catch (error) {
         return res.status(500).json({
@@ -33,7 +33,7 @@ const getPutSignedUrl = async (req, res) => {
     try {
         const uploadURL = await s3.getSignedUrlPromise('putObject', params);
         return res.status(200).json({
-            status: 200, uploadURL
+            status: 200, data: uploadURL
         });
     } catch (error) {
         console.error(error);
