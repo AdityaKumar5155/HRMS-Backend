@@ -13,7 +13,7 @@ const authMiddleware = async (req, res, next) => {
     req.permissions = permissionsArray;
     next();
   } catch (err) {
-    res.status(400).json({ message: 'Invalid Token' });
+    res.status(400).json({ message: 'Invalid Token', err });
   }
 };
 

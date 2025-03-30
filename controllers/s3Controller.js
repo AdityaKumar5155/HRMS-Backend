@@ -11,11 +11,11 @@ const getGetSignedUrl = async (req, res) => {
     try {
         const downloadURL = await s3.getSignedUrlPromise('getObject', params);
         return res.status(200).json({
-            status: 200, data : downloadURL
+            status: 200, data : downloadURL, success: true
         });
     } catch (error) {
         return res.status(500).json({
-            status: 500, error: 'Could not generate signed URL'
+            status: 500, message: 'Could not generate signed URL'
         });
     }
 }
@@ -33,12 +33,12 @@ const getPutSignedUrl = async (req, res) => {
     try {
         const uploadURL = await s3.getSignedUrlPromise('putObject', params);
         return res.status(200).json({
-            status: 200, data: uploadURL
+            status: 200, data: uploadURL, success: true
         });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            status: 500, error: 'Could not generate signed URL'
+            status: 500, message: 'Could not generate signed URL'
         });
     }
 }

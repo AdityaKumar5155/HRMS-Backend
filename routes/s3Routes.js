@@ -3,7 +3,7 @@ const { getGetSignedUrl, getPutSignedUrl } = require('../controllers/s3Controlle
 
 const router = express.Router();
 
-router.post('/getUrl', getGetSignedUrl);
-router.post('/putUrl', getPutSignedUrl);
+router.post('/get-url', getGetSignedUrl);
+router.post('/put-url', getPutSignedUrl);
 
 module.exports = router;

@@ -33,7 +33,7 @@ const getAllEmployees = async (req, res) => {
               },
               {
                   model: Branches,
-                  attributes: ['branch_name'],
+                  attributes: ['name'],
               },
               {
                   model: Processes,
@@ -92,7 +92,7 @@ const getAllEmployees = async (req, res) => {
             },
             {
                 model: Branches,
-                attributes: ['branch_name'],
+                attributes: ['name'],
             },
             {
                 model: Processes,
@@ -136,15 +136,15 @@ const getAllEmployees = async (req, res) => {
         let payroll_id = null;
         if (payroll_data) {
             const payroll = await Payrolls.create({
-                payroll_email : email
+                email : email
             }, {
                 transaction
             });
-            console.log(payroll.payroll_id);
+            console.log(payroll.id);
             const payrollComponents = [];
             Object.keys(payroll_data).map((key)=>{
               payrollComponents.push({
-                payroll_id: payroll.payroll_id,
+                payroll_id: payroll.id,
                 payroll_field: key,
                 payroll_value: payroll_data[key]
               })
@@ -152,7 +152,7 @@ const getAllEmployees = async (req, res) => {
             await Payroll_Components.bulkCreate(payrollComponents, {
                 transaction
             });
-            payroll_id = payroll?.payroll_id;
+            payroll_id = payroll?.id;
         }
 
         if (!payroll_id){
@@ -235,7 +235,7 @@ const getAllEmployees = async (req, res) => {
           },
           {
               model: Branches,
-              attributes: ['branch_name'],
+              attributes: ['name'],
           },
           {
               model: Processes,

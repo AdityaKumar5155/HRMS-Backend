@@ -161,7 +161,7 @@ module.exports = (sequelize, DataTypes) => {
     return sequelize.transaction(async (t) => {
       // Lock the latest announcement row to prevent concurrent modifications
       const lastEmployee = await Employees.findOne({
-        order: [['employee_id', 'DESC']],
+        order: [['id', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
         transaction: t,
       });
@@ -171,11 +171,11 @@ module.exports = (sequelize, DataTypes) => {
       let newId = idPrefix + initialId;
   
       if (lastEmployee) {
-        const lastIdNumber = parseInt(lastEmployee.employee_id.substring(idPrefix.length));
+        const lastIdNumber = parseInt(lastEmployee.id.substring(idPrefix.length));
         newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
       }
   
-      employee.employee_id = newId;
+      employee.id = newId;
     });
   });
 

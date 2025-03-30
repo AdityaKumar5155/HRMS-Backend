@@ -14,7 +14,7 @@ const GetEmployeePermissionsService = async (id) => {
                     include: [
                         {
                             model: Permissions,
-                            attributes: ['permission_name'], // Fetch permission names
+                            attributes: ['name'], // Fetch permission names
                             through: {
                                 model: Role_Permissions,
                                 attributes: [], // Exclude through table attributes
@@ -34,7 +34,7 @@ const GetEmployeePermissionsService = async (id) => {
         const permissionsArray = [
             ...new Set(
                 employeePermissions.Roles?.flatMap((Role) =>
-                    Role.Permissions.map((Perm) => Perm.permission_name)
+                    Role.Permissions.map((Permission) => Permission.name)
                 )
             ),
         ];
