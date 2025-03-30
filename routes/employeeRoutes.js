@@ -6,11 +6,11 @@ const { checkPermission } = require('../middlewares/checkPermission');
 const { PERMISSIONS } = require('../constants');
 
 router.get('/permissions', authMiddleware, getEmployeePermissions);
-router.get('/all', authMiddleware, checkPermission(PERMISSIONS.AUDIT_EMPLOYEE) ,getAllEmployees);
-router.put('/update/:employeeId', authMiddleware, checkPermission(PERMISSIONS.UPDATE_EMPLOYEE),updateEmployee);
+router.get('/all', authMiddleware, checkPermission(PERMISSIONS.AUDIT_JOINUS) ,getAllEmployees);
+router.put('/update/:employeeId', authMiddleware, checkPermission(PERMISSIONS.MANAGE_JOINUS),updateEmployee);
 router.get('/profile', authMiddleware, getProfile);
-router.post('/create', authMiddleware, checkPermission(PERMISSIONS.CREATE_EMPLOYEE),createEmployee);
-router.get('/:employeeId', authMiddleware, checkPermission(PERMISSIONS.AUDIT_EMPLOYEE), getEmployee);
+router.post('/create', authMiddleware, checkPermission(PERMISSIONS.MANAGE_JOINUS),createEmployee);
+router.get('/:employeeId', authMiddleware, checkPermission(PERMISSIONS.AUDIT_JOINUS), getEmployee);
 
 
 module.exports = router;
