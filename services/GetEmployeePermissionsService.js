@@ -1,0 +1,48 @@
+const {Roles, Employees, Employee_Roles, Permissions, Role_Permissions} = require('../models');
+const GetEmployeePermissionsService = async (id) => {
+    try {
+        const employeePermissions = await Employees.findByPk(id, {
+            attributes: [],
+            include: [
+                {
+                    model: Roles,
+                    attributes: ['name'], // Include role details if needed
+                    through: {
+                        model: Employee_Roles,
+                        attributes: [], // Exclude through table attributes
+                    },
+                    include: [
+                        {
+                            model: Permissions,
+                            attributes: ['name'], // Fetch permission names
+                            through: {
+                                model: Role_Permissions,
+                                attributes: [], // Exclude through table attributes
+                            },
+                        },
+                    ],
+                },
+            ],
+        });
+
+        // Handle case where the employee or permissions are not found
+        if (!employeePermissions) {
+            throw new Error('Employee not found');
+        }
+
+        // Extract permissions into an array of strings
+        const permissionsArray = [
+            ...new Set(
+                employeePermissions.Roles?.flatMap((Role) =>
+                    Role.Permissions.map((Permission) => Permission.name)
+                )
+            ),
+        ];
+        return permissionsArray || [];
+    } catch (e) {
+        console.error('Error retrieving employee permissions:', e);
+        throw e;
+    }
+}
+
+module.exports = { GetEmployeePermissionsService };

@@ -1,0 +1,50 @@
+'use strict';
+const {
+  Model
+} = require('sequelize');
+const { UTCtoIST } = require('../utils/UTCtoIST');
+module.exports = (sequelize, DataTypes) => {
+  class Roles extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    static associate(models) {
+      this.belongsToMany(models.Permissions, {through: models.Role_Permissions, foreignKey : 'role_id', otherKey: 'permission_id' , onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
+      this.belongsToMany(models.Employees, { through:models.Employee_Roles, foreignKey : 'role_id', otherKey: 'employee_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
+    }
+  }
+  Roles.init({
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    name: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+      unique: true
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      get() {
+        return UTCtoIST(this.getDataValue('createdAt'));
+      }
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      get() {
+        return UTCtoIST(this.getDataValue('updatedAt'));
+      }
+    }
+  }, {
+    sequelize,
+    timestamps: true,
+    modelName: 'Roles',
+  });
+
+  return Roles;
+};

@@ -10,7 +10,7 @@ const createAnnouncement = async (req, res) => {
       date: new Date(),
     });
 
-    res.status(200).json({ message: 'Announcement created successfully', announcement : newAnnouncement, success: true });
+    res.status(200).json({ message: 'Announcement created successfully', data : newAnnouncement, success: true });
   } catch (err) {
     res.status(500).json({ message: 'Error creating announcement', error: err.message });
   }
@@ -19,7 +19,7 @@ const createAnnouncement = async (req, res) => {
 const getAnnouncements = async (req, res) => {
   try {
     const allAnnouncements = await announcement.findAll();
-    res.json({announcements : allAnnouncements});
+    res.json({data : allAnnouncements, success: true});
   } catch (err) {
     res.status(500).json({ message: 'Error fetching announcements', error: err.message });
   }
