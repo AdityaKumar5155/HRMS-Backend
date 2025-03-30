@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.Designations, { foreignKey: 'designation_id' ,onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Processes, { foreignKey: 'process_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Branches, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.hasMany(models.Announcements, { foreignKey: 'announcement_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Announcements, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsToMany(models.Roles, { foreignKey: 'employee_id', otherKey: 'role_id', through: models.Employee_Roles, onDelete: 'CASCADE', onUpdate: 'CASCADE '})
       this.belongsTo(models.Payrolls, { foreignKey: 'payroll_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Qualifications, { foreignKey: 'qualification_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' })
@@ -16,7 +16,7 @@ module.exports = (sequelize, DataTypes) => {
   }
 
   Employees.init({
-    employee_id: {
+    id: {
       type: DataTypes.STRING,
       primaryKey: true
     },

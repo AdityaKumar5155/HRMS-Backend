@@ -4,13 +4,10 @@ const {
 } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class Employee_Roles extends Model {
-    /**
-     * Helper method for defining associations.
-     * This method is not a part of Sequelize lifecycle.
-     * The `models/index` file will call this method automatically.
-     */
+    
     static associate(models) {
-      // define association here
+      this.belongsTo(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Roles, { foreignKey: 'role_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
   Employee_Roles.init({

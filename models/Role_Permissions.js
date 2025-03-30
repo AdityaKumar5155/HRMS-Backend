@@ -10,7 +10,8 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      this.belongsTo(models.Roles, { foreignKey: 'role_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.belongsTo(models.Permissions, { foreignKey: 'permission_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
   Role_Permissions.init({

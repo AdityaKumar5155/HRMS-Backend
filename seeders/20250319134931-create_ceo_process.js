@@ -8,7 +8,7 @@ module.exports = {
       { 
         id: 'PROC001',
         name: 'CEO',
-        process_description: 'CEO Process',
+        description: 'CEO Process',
         department_id: 'DEPT001'
       },
     ], {});

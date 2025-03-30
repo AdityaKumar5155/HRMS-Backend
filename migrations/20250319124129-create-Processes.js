@@ -14,7 +14,7 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      process_description: {
+      description: {
         type: Sequelize.TEXT,
         allowNull: true,
       },

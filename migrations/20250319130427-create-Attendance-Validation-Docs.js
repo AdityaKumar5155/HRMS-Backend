@@ -5,7 +5,7 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Attendance_Validation_Docs', {
-      attendance_validation_doc_id: {
+      id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
         autoIncrement: true,
@@ -15,7 +15,7 @@ module.exports = {
         unique: true,
         references: {
           model: 'Attendances',
-          key: 'attendance_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',

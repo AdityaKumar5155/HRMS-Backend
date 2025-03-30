@@ -5,12 +5,12 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Permissions', {
-      permission_id: {
+      id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
-      permission_name: {
+      name: {
         type: Sequelize.STRING(100),
         allowNull: false,
         unique: true,

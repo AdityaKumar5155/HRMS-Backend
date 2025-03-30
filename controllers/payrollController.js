@@ -7,7 +7,7 @@ const generatePayroll = async (req, res) => {
   
       try {
         const payroll = await Payrolls.create({
-          payroll_email : email
+          email : email
         },{transaction});
   
         const payrollComponents = []

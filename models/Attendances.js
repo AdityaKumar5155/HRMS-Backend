@@ -15,12 +15,12 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Attendances.init({
-    attendance_id: {
+    id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true,
     },
-    attendance_event: {
+    event: {
       type: DataTypes.STRING,
       allowNull: false,
     },

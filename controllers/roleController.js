@@ -80,7 +80,7 @@ const getRolePermissions = async (req, res) => {
       where: { id : role_id },
       include: {
         model: Permissions,
-        attributes: ['permission_id', 'permission_name'],
+        attributes: ['id', 'name'],
         through: {
           model: Role_Permissions,
           attributes: [] // Exclude intermediate table attributes if not needed

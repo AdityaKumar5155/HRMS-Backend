@@ -10,13 +10,13 @@ module.exports = {
 
     // Insert new data by selecting permission names from the 'permissions' table
     const permissions = await queryInterface.sequelize.query(
-      'SELECT permission_id FROM permissions;',
+      'SELECT id FROM permissions;',
       { type: Sequelize.QueryTypes.SELECT }
     );
 
     const rolePermissions = permissions.map(permission => ({
       role_id: 1,
-      permission_id: permission.permission_id
+      permission_id: permission.id
     }));
 
     await queryInterface.bulkInsert('role_permissions', rolePermissions, {});

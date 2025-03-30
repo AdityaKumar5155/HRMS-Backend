@@ -6,7 +6,7 @@ module.exports = (sequelize, DataTypes) => {
   class Payrolls extends Model {
     static associate(models) {
       this.hasOne(models.Employees, {
-        foreignKey: 'employee_id',
+        foreignKey: 'payroll_id',
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       });
@@ -15,13 +15,13 @@ module.exports = (sequelize, DataTypes) => {
 
   Payrolls.init(
     {
-      payroll_id: {
+      id: {
         type: DataTypes.INTEGER,
         autoIncrement: true,
         primaryKey: true,
         allowNull: false,
       },
-      payroll_email: {
+      email: {
         type: DataTypes.STRING(150),
         allowNull: false,
         unique: true,
@@ -48,7 +48,7 @@ module.exports = (sequelize, DataTypes) => {
       indexes: [
         {
           unique: true,
-          fields: ['payroll_id', 'payroll_email'], // Unique constraint on (payroll_id, payroll_field)
+          fields: ['id', 'email'], // Unique constraint on (payroll_id, payroll_field)
         },
       ],
     }

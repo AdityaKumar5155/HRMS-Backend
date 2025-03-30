@@ -4,9 +4,9 @@ const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Departments extends Model {
     static associate(models) {
-      this.hasMany(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.hasMany(models.Designations, { foreignKey: 'id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.hasMany(models.Processes, { foreignKey: 'id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Employees, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Designations, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Processes, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
@@ -19,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    department_description: {
+    description: {
       type: DataTypes.TEXT,
       allowNull: false,
     },

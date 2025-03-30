@@ -14,14 +14,10 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Attendance_Validation_Docs.init({
-    attendance_validation_doc_id : {
+    id : {
       type: DataTypes.INTEGER,
       primaryKey: true,
       autoIncrement: true,
-    },
-    attendance_id: {
-      type: DataTypes.INTEGER,
-      unique: true,
     },
     validation_doc_url: {
       type: DataTypes.STRING,

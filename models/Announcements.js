@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
   }
 
   Announcements.init({
-    announcement_id: {
+    id: {
       type: DataTypes.STRING,
       primaryKey: true
     },
@@ -46,7 +46,7 @@ module.exports = (sequelize, DataTypes) => {
     return sequelize.transaction(async (t) => {
       // Lock the latest announcement row to prevent concurrent modifications
       const lastAnnouncement = await Announcements.findOne({
-        order: [['announcement_id', 'DESC']],
+        order: [['id', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
         transaction: t,
       });
@@ -56,11 +56,11 @@ module.exports = (sequelize, DataTypes) => {
       let newId = idPrefix + initialId;
   
       if (lastAnnouncement) {
-        const lastIdNumber = parseInt(lastAnnouncement.announcement_id.substring(idPrefix.length));
+        const lastIdNumber = parseInt(lastAnnouncement.id.substring(idPrefix.length));
         newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
       }
   
-      announcement.announcement_id = newId;
+      announcement.id = newId;
     });
   });
 

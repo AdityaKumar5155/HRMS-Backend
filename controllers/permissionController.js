@@ -2,8 +2,8 @@ const {Permissions} = require('../models')
 const getAllPermissions = async (req, res) => {
     try {
       const allPermissions = await Permissions.findAll({
-        attributes: ['permission_id', 'permission_name'],
-        order: [['permission_id', 'ASC']]
+        attributes: ['id', 'name'],
+        order: [['id', 'ASC']]
       });
       res.json({permissions: allPermissions, success: true});
     } catch (err) {

@@ -5,32 +5,32 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Branches', {
-      branch_id: {
+      id: {
         type: Sequelize.STRING,
         primaryKey: true,
         allowNull: false,
       },
-      branch_name: {
+      name: {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      branch_address: {
+      address: {
         type: Sequelize.TEXT,
         allowNull: false,
       },
-      branch_pincode: {
+      pincode: {
         type: Sequelize.TEXT,
         allowNull: false,
       },
-      branch_city: {
+      city: {
         type: Sequelize.TEXT,
         allowNull: false,
       },
-      branch_state: {
+      state: {
         type: Sequelize.TEXT,
         allowNull: false,
       },
-      branch_country: {
+      country: {
         type: Sequelize.TEXT,
         allowNull: false,
       },

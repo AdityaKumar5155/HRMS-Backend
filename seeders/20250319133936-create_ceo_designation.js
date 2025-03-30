@@ -8,7 +8,7 @@ module.exports = {
       { 
         id: 'DESIG001', 
         name : 'CEO',
-        designation_description : 'CEO DEPARTMENT',
+        description : 'CEO DEPARTMENT',
         department_id: 'DEPT001'
       }
     ], {});

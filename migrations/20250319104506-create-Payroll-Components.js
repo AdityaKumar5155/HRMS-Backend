@@ -14,7 +14,7 @@ module.exports = {
         type: Sequelize.INTEGER,
         references: {
             model: 'Payrolls',
-            key: 'payroll_id',
+            key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',

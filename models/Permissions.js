@@ -14,12 +14,12 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Permissions.init({
-    permission_id: {
+    id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true,
     },
-    permission_name: {
+    name: {
       type: DataTypes.STRING(100),
       allowNull: false,
       unique: true

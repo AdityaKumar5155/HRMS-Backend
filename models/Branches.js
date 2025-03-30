@@ -4,36 +4,36 @@ const { UTCtoIST } = require('../utils/UTCtoIST');
 module.exports = (sequelize, DataTypes) => {
   class Branches extends Model {
     static associate(models) {
-      this.hasMany(models.Employees, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Employees, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
   Branches.init({
-    branch_id: {
+    id: {
       type: DataTypes.STRING,
       primaryKey: true
     },
-    branch_name: {
+    name: {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    branch_address: {
+    address: {
       type: DataTypes.TEXT,
       allowNull: false,
     },
-    branch_pincode: {
+    pincode: {
       type: DataTypes.TEXT,
       allowNull: false,
     },
-    branch_city: {
+    city: {
       type: DataTypes.TEXT,
       allowNull: false,
     },
-    branch_state: {
+    state: {
       type: DataTypes.TEXT,
       allowNull: false,
     },
-    branch_country: {
+    country: {
       type: DataTypes.TEXT,
       allowNull: false,
     },
@@ -62,7 +62,7 @@ module.exports = (sequelize, DataTypes) => {
     return sequelize.transaction(async (t) => {
       // Lock the latest announcement row to prevent concurrent modifications
       const lastBranch = await Branches.findOne({
-        order: [['branch_id', 'DESC']],
+        order: [['id', 'DESC']],
         lock: t.LOCK.UPDATE, // Lock the row
         transaction: t,
       });
@@ -72,11 +72,11 @@ module.exports = (sequelize, DataTypes) => {
       let newId = idPrefix + initialId;
   
       if (lastBranch) {
-        const lastIdNumber = parseInt(lastBranch.branch_id.substring(idPrefix.length));
+        const lastIdNumber = parseInt(lastBranch.id.substring(idPrefix.length));
         newId = `${idPrefix}${(lastIdNumber + 1).toString().padStart(initialId.length, '0')}`;
       }
   
-      branch.branch_id = newId;
+      branch.id = newId;
     });
   });
 

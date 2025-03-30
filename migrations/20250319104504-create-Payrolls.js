@@ -5,12 +5,12 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Payrolls', {
-      payroll_id: {
+      id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
-      payroll_email: {
+      email: {
         type: Sequelize.STRING,
         allowNull: false
       },
@@ -26,7 +26,7 @@ module.exports = {
       },
     });
     
-    await queryInterface.addIndex('Payrolls', ['payroll_id', 'payroll_email'], {
+    await queryInterface.addIndex('Payrolls', ['id', 'email'], {
       unique: true,
       name: 'unique_payroll_field',
     });

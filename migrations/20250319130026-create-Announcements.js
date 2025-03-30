@@ -4,7 +4,7 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Announcements', {
-      announcement_id: {
+      id: {
         type: Sequelize.STRING,
         primaryKey: true,
         allowNull: false,
@@ -14,7 +14,7 @@ module.exports = {
         allowNull: false,
         references: {
           model: 'Employees',
-          key: 'employee_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',

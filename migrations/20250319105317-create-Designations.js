@@ -14,7 +14,7 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      designation_description: {
+      description: {
         type: Sequelize.TEXT,
         allowNull: false,
       },

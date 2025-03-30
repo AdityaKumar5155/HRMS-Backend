@@ -20,7 +20,7 @@ module.exports = {
         primaryKey: true,
         references: {
           model: 'Permissions',
-          key: 'permission_id',
+          key: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',

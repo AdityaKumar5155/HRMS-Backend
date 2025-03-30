@@ -14,7 +14,7 @@ const loginEmployee = async (req, res) => {
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ message: 'Invalid password' });
 
-    const token = jwt.sign({ id: user.employee_id, is_superadmin: user.is_superadmin }, process.env.JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign({ id: user.id, is_superadmin: user.is_superadmin }, process.env.JWT_SECRET, { expiresIn: '24h' });
     res.json({ token });
   } catch (err) {
     res.status(500).json({ message: 'Error logging in', error: err.message });

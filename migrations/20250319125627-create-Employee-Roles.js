@@ -8,10 +8,22 @@ module.exports = {
       role_id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
+        references: {
+          model: 'Roles',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
       },
       employee_id: {
         type: Sequelize.STRING,
         primaryKey: true,
+        references: {
+          model: 'Employees',
+          key: 'id',
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
       }
     });
   },

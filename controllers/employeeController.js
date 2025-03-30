@@ -5,7 +5,7 @@ const getAllEmployees = async (req, res) => {
   try {
       const allEmployees = await Employees.findAll({
           attributes: [
-            'employee_id', 
+            'id', 
             'first_name', 
             'last_name', 
             'email', 
@@ -45,7 +45,7 @@ const getAllEmployees = async (req, res) => {
                   through: { attributes: [] }
               } 
           ],
-          order: [['employee_id', 'ASC']]
+          order: [['id', 'ASC']]
       });
 
       if (!allEmployees.length) {
@@ -64,7 +64,7 @@ const getAllEmployees = async (req, res) => {
     try {
       const employeeProfile = await Employees.findByPk(id , {
         attributes: [
-          'employee_id', 
+          'id', 
           'first_name', 
           'last_name', 
           'email', 
@@ -190,7 +190,7 @@ const getAllEmployees = async (req, res) => {
         // Assign roles (if provided)
         if (role_ids && role_ids.length > 0) {
             const roleAssignments = role_ids.map(role_id => ({
-                employee_id: newEmployee.employee_id,
+                employee_id: newEmployee.id,
                 role_id
             }));
             await Employee_Roles.bulkCreate(roleAssignments, {
@@ -212,7 +212,7 @@ const getAllEmployees = async (req, res) => {
     try {
       const { employeeId } = req.params;
       const updatedData = req.body;
-      await Employees.update(updatedData, { where: { employee_id: employeeId } });
+      await Employees.update(updatedData, { where: { id: employeeId } });
       res.json({ message: 'Employee updated successfully', success : true });
     } catch (err) {
       res.status(500).json({ message: 'Error updating employee', error: err.message });
