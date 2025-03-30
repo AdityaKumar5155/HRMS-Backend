@@ -59,3 +59,4 @@ jobs:
               DbPassword=${{ vars.DB_PASSWORD }} \
               DbUser=${{ vars.DB_USER }} \
               JwtSecret=${{ vars.JWT_SECRET }}
+              S3BucketName=${{ vars.S3_BUCKET_NAME_ }}
