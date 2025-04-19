@@ -18,6 +18,7 @@ const departmentRoutes = require('./routes/departmentRoutes')
 const designationRoutes = require('./routes/designationRoutes')
 const processRoutes = require('./routes/processRoutes');
 const qualificationRoutes = require('./routes/qualificationRoutes')
+const branchRoutes = require('./routes/branchRoutes')
 
 // Routes
 app.use('/auth', authRoutes);
@@ -26,6 +27,7 @@ app.use('/departments', departmentRoutes)
 app.use('/designations', designationRoutes)
 app.use('/processes', processRoutes);
 app.use('/qualifications', qualificationRoutes);
+app.use('/branches', branchRoutes);
 // app.use('/leaves', require('./routes/leaveRoutes'));
 app.use('/payrolls', require('./routes/payrollRoutes'));
 app.use('/roles', rolesRoutes);
@@ -55,8 +57,8 @@ sequelize.authenticate();
 
 // exports.handler = serverless(app);
 
-// app.listen(3000,()=>{
-//     console.log('Server is running on port 3000');
-// });
+app.listen(3000,()=>{
+    console.log('Server is running on port 3000');
+});
 
-exports.handler = serverless(app);
+// exports.handler = serverless(app);

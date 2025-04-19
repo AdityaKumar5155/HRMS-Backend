@@ -117,14 +117,14 @@ const getAllEmployees = async (req, res) => {
   const createEmployee = async (req, res) => {
     try {
         const {
-            employee_data, role_ids, payroll_data
+            employee_data, payroll_data
         } = req.body;
         const {first_name, last_name, mobile, email, address, city, state, pincode, country,
           aadhaar, aadhaar_doc, pan, pan_doc, tan, tan_doc, photo,
           qualification, dob, secondary_education_doc, intermediate_education_doc,
           graduation_doc, post_graduation_doc, passbook_doc, experience_doc,
           last_three_month_salary_doc, is_superadmin, on_leave, is_active,
-          department, designation, process, branch} = employee_data;
+          department, designation, process, branch, roles} = employee_data;
         if (!first_name || !last_name || !mobile || !email ){
           return res.status(400).json({ message: 'Missing Fields', success: false });
         }
@@ -178,20 +178,20 @@ const getAllEmployees = async (req, res) => {
 
         const newEmployee = await Employees.create({
             first_name, last_name, mobile, email, address, city, state, pincode, country,
-            aadhaar, aadhaar_doc_url : aadhaar_doc, pan, pan_doc_url : pan_doc, tan, tan_doc_url: tan_doc, photo_doc_url: photo,
-            qualification, dob, secondary_education_doc_url : secondary_education_doc, intermediate_education_doc_url : intermediate_education_doc,
-            graduation_doc_url : graduation_doc, post_graduation_doc_url: post_graduation_doc, passbook_doc_url: passbook_doc, experience_doc_url: experience_doc,
-            last_three_month_salary_doc_url: last_three_month_salary_doc, is_superadmin, on_leave, is_active,
-            password: hashedPassword, department_id : department, designation_id: designation, process_id: process, branch_id: "BR001", payroll_id
+            aadhaar, aadhaar_doc : aadhaar_doc, pan, pan_doc : pan_doc, tan, tan_doc: tan_doc, photo_doc: photo,
+            qualification, dob, secondary_education_doc : secondary_education_doc, intermediate_education_doc : intermediate_education_doc,
+            graduation_doc : graduation_doc, post_graduation_doc: post_graduation_doc, passbook_doc: passbook_doc, experience_doc: experience_doc,
+            last_three_month_salary_doc: last_three_month_salary_doc, is_superadmin, on_leave, is_active,
+            password: hashedPassword, department_id : department, designation_id: designation, process_id: process, branch_id: branch, payroll_id
         }, {
           transaction
         });
 
         // Assign roles (if provided)
-        if (role_ids && role_ids.length > 0) {
-            const roleAssignments = role_ids.map(role_id => ({
+        if (roles && roles.length > 0) {
+            const roleAssignments = roles.map(role => ({
                 employee_id: newEmployee.id,
-                role_id
+                role_id : role
             }));
             await Employee_Roles.bulkCreate(roleAssignments, {
               transaction
