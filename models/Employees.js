@@ -61,7 +61,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    aadhaar_doc_url: {
+    aadhaar_doc: {
       type: DataTypes.STRING,
       allowNull: true,
     },
@@ -69,7 +69,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    pan_doc_url: {
+    pan_doc: {
       type: DataTypes.STRING,
       allowNull: true,
     },
@@ -77,11 +77,11 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    tan_doc_url: {
+    tan_doc: {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    photo_doc_url: {
+    photo_doc: {
       type: DataTypes.STRING,
       allowNull: true,
     },
@@ -89,31 +89,31 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATEONLY,
       allowNull: false,
     },
-    secondary_education_doc_url : {
+    secondary_education_doc : {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    intermediate_education_doc_url: {
+    intermediate_education_doc: {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    graduation_doc_url : {
+    graduation_doc : {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    post_graduation_doc_url : {
+    post_graduation_doc : {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    passbook_doc_url : {
+    passbook_doc : {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    experience_doc_url : {
+    experience_doc : {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    last_three_month_salary_doc_url : {
+    last_three_month_salary_doc : {
       type: DataTypes.STRING,
       allowNull: true,
     },

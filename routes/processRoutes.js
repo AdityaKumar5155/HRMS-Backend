@@ -3,8 +3,10 @@ const router = express.Router();
 const { authMiddleware } = require('../middlewares/authMiddleware');
 const { checkPermission } = require('../middlewares/checkPermission');
 const { PERMISSIONS } = require('../constants');
-const { getDepartmentProcesses } = require('../controllers/processController');
+const { getDepartmentProcesses, addProcessToDepartment, updateProcess } = require('../controllers/processController');
 
-router.get('/:department', authMiddleware, checkPermission(""), getDepartmentProcesses);
+router.get('/:departmentId', authMiddleware, checkPermission(""), getDepartmentProcesses);
+router.post('/create/:departmentId', addProcessToDepartment);
+router.put('/update/:processId', updateProcess);
 
 module.exports = router;

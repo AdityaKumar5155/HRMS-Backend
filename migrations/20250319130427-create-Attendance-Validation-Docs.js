@@ -20,7 +20,7 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       },
-      validation_doc_url: {
+      validation_doc: {
         type: Sequelize.STRING,
         allowNull: false,
       }

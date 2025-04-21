@@ -19,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
       primaryKey: true,
       autoIncrement: true,
     },
-    validation_doc_url: {
+    validation_doc: {
       type: DataTypes.STRING,
       allowNull: false,
     }
