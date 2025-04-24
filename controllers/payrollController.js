@@ -2,36 +2,59 @@ const { Payrolls, sequelize, Payroll_Components, Payroll_Component_Policies, Org
 
 const generatePayroll = async (req, res) => {
     try {
-      const { email, payroll_fields, payroll_values } = req.body;
+      const { email, payroll_data } = req.body;
       const transaction = await sequelize.transaction();
   
       try {
-        const payroll = await Payrolls.create({
-          email : email
-        },{transaction});
-  
-        const payrollComponents = []
-        for(let i=0; i<payroll_fields.length; i++){
-          payrollComponents.push({
-            payroll_id : payroll.id,
-            payroll_field : payroll_fields[i],
-            payroll_value : payroll_values[i]
-          })
+        // Validate payroll data against policies
+        const policies = await Payroll_Component_Policies.findAll({
+          transaction
+        });
+
+        // Check if all required components are present
+        const missingComponents = policies
+          .filter(policy => !payroll_data.hasOwnProperty(policy.name))
+          .map(policy => policy.name);
+
+        if (missingComponents.length > 0) {
+          throw new Error(`Missing payroll components: ${missingComponents.join(", ")}`);
         }
+
+        // Ensure basic salary component has a value
+        const basicSalaryPolicy = policies.find(policy => policy.is_basic_salary);
+        if (!basicSalaryPolicy || !payroll_data[basicSalaryPolicy.name] || payroll_data[basicSalaryPolicy.name] <= 0) {
+          throw new Error("Basic salary component must have a value greater than 0");
+        }
+
+        const payroll = await Payrolls.create({
+          email
+        }, { transaction });
   
-        await Payroll_Components.bulkCreate(payrollComponents, {transaction})
+        const payrollComponents = Object.entries(payroll_data).map(([field, value]) => ({
+          payroll_id: payroll.id,
+          payroll_field: field,
+          payroll_value: value
+        }));
+  
+        await Payroll_Components.bulkCreate(payrollComponents, { transaction })
   
         await transaction.commit();
         
-    
-        res.status(200).json({ message: 'Payroll generated successfully', data: payroll, success: true });
+        return res.status(200).json({ 
+          message: 'Payroll generated successfully', 
+          data: payroll, 
+          success: true 
+        });
       } catch (err) {
         await transaction.rollback();
         console.error("Transaction failed:", err);
-        throw new Error({ message: err.message });
+        throw err;
       }
     } catch (err) {
-      res.status(500).json({ message: 'Error generating payroll', error: err.message });
+      res.status(500).json({ 
+        message: err.message || 'Error generating payroll', 
+        success: false 
+      });
     }
   };
 
