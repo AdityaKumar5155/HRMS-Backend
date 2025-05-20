@@ -12,6 +12,8 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsToMany(models.Roles, { foreignKey: 'employee_id', otherKey: 'role_id', through: models.Employee_Roles, onDelete: 'CASCADE', onUpdate: 'CASCADE '})
       this.belongsTo(models.Payrolls, { foreignKey: 'payroll_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Qualifications, { foreignKey: 'qualification_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' })
+      this.belongsTo(models.Shifts, { foreignKey: 'shift_id', onDelete: 'NO ACTION', onUpdate: 'NO ACTION' });
+      this.belongsTo(models.Batches, { foreignKey: 'batch_id', onDelete: 'NO ACTION', onUpdate: 'NO ACTION' });
     }
   }
 

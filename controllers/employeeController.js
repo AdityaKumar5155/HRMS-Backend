@@ -1,4 +1,18 @@
-const { Employees, Employee_Roles, Departments, Designations, Branches, Processes, Roles, sequelize, Payrolls, Payroll_Components } = require('../models');
+const { 
+  Employees, 
+  Employee_Roles, 
+  Departments, 
+  Designations, 
+  Branches, 
+  Processes, 
+  Roles, 
+  sequelize, 
+  Payrolls, 
+  Payroll_Components,
+  Shifts,
+  Batches
+} = require('../models');
+
 const bcrypt = require('bcryptjs');
 const { passwordGenerator } = require('../utils/passwordGenerator');
 const getAllEmployees = async (req, res) => {
@@ -315,6 +329,50 @@ const getEmployeePermissions = async (req, res) => {
     }
   };
 
+const assignShiftBatchToEmployee = async (req, res) => {
+    const { employeeId } = req.params;
+    const { shiftId, batchId } = req.body;
+
+    if (!employeeId || !shiftId || !batchId) {
+        return res.status(400).json({ message: 'Employee ID, Shift ID and Batch Id are required' });
+    }
+
+    try {
+        const employee = await Employees.findByPk(employeeId);
+        if (!employee) {
+            return res.status(404).json({ message: 'Employee not found' });
+        }
+
+        const shift = await Shifts.findOne({
+            where: {
+                id: shiftId,
+                process_id: employee.process_id,
+            }
+        });
+        if (!shift) {
+          return res.status(404).json({ message: 'Shift not found for the employee current process' });
+        }
+
+        const batch = await Batches.findOne({
+          where: {
+            id: batchId,
+            shift_id: shiftId,
+          }
+        })
+
+        if (!batch) {
+          return res.status(404).json({ message: 'Batch not found' });
+        }
+
+        employee.shift_id = shiftId;
+        employee.batch_id = batchId;
+        await employee.save();
+
+        res.json({ message: 'Shift and Batch assigned successfully', success: true });
+    } catch (err) {
+        res.status(500).json({ message: 'Error assigning shift', error: err.message });
+    }
+}
 
 
 module.exports = {
@@ -324,5 +382,6 @@ module.exports = {
     createEmployee,
     getEmployee,
     getEmployeePermissions,
-    assignRolesToEmployee
+    assignRolesToEmployee,
+    assignShiftBatchToEmployee
 }
