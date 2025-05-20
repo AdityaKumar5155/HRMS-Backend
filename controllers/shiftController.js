@@ -1,7 +1,7 @@
 const checkType = require('../helpers/checkType');
 const isTimeRangeWithinAnotherRange = require('../helpers/isTimeRangeWithinAnotherRange');
 const isTimeValid = require('../helpers/isTimeValid');
-const { Shifts, Processes, Departments, Batches, Batch_Breaks, sequelize, Employees} = require('../models');
+const { Shifts, Processes, Departments, Batches, Batch_Breaks, sequelize, Employees, Branches} = require('../models');
 const { Op } = require('sequelize');
 const hasDuplicates = require('../utils/hasDuplicates');
 const isTimeRangeOverlaps = require('../utils/isTimeRangeOverlaps');
@@ -752,11 +752,112 @@ const deleteShift = async (req, res) => {
     }
 }
 
+const getShiftSchedulingEmployees = async (req, res) => {
+    try{
+        const employees = await Employees.findAll({
+            include: [
+                {
+                    model: Batches,
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: Shifts,
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: Processes,
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: Departments,
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: Branches,
+                    attributes: ['id', 'name']
+                }
+            ]
+        })
 
+        const formattedEmployees = employees.map(employee => ({
+            id: employee.id,
+            first_name: employee.first_name,
+            last_name: employee.last_name,
+            batch_id: employee?.Batch?.id,
+            batch_name: employee?.Batch?.name,
+            shift_id: employee?.Shift?.id,
+            shift_name: employee?.Shift?.name,
+            process_id: employee?.Process?.id,
+            process_name: employee?.Process?.name,
+            department_id: employee?.Department?.id,
+            department_name: employee?.Department?.name,
+            branch_id: employee?.Branch?.id,
+            branch_name: employee?.Branch?.name,
+        }))
+
+        return res.status(200).json({
+            success: true,
+            data: formattedEmployees
+        })
+    } catch(error){
+        console.error(error);
+    }
+}
+
+const getShiftBatches = async (req, res) => {
+    let shift_id = req?.params?.shift_id;
+    shift_id = parseInt(shift_id);
+    if (isNaN(shift_id) || shift_id <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'Valid shift ID is required'
+        });
+    }
+    try {
+        //Check for existence of shift_id
+        const shift = await Shifts.findOne({
+            where: {
+                id: shift_id
+            }
+        });
+        if (!shift) {
+            return res.status(404).json({
+                success: false,
+                message: 'Shift not found'
+            });
+        }
+        //Fetch all batches for the shift_id
+        const batches = await Batches.findAll({
+            attributes: ['id', 'name'],
+            where: {
+                shift_id: shift_id
+            }
+        });
+
+        if (!batches) {
+            return res.status(404).json({
+                success: false,
+                message: 'No batches found'
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            data: batches
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: 'Internal Server Error'
+        });
+    }
+}
 module.exports = {
     createShift,
     updateShift,
     getShifts,
     getShift,
-    deleteShift
+    deleteShift,
+    getShiftSchedulingEmployees,
+    getShiftBatches
 }

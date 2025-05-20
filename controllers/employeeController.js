@@ -374,6 +374,52 @@ const assignShiftBatchToEmployee = async (req, res) => {
     }
 }
 
+const getEmployeeShiftInfo = async (req, res) => {
+  try{
+    const { employeeId } = req.params;
+    const employee = await Employees.findByPk(employeeId, {
+      include: [
+        {
+          model: Departments,
+          attributes: ['id'],
+        },
+        {
+          model: Processes,
+          attributes: ['id'],
+        },
+        {
+          model: Shifts,
+          attributes: ['id'],
+        },
+        {
+          model: Batches,
+          attributes: ['id'],
+        }
+      ]
+    });
+
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+
+    const formattedShiftInfo = {
+      shift_id: employee?.Shift?.id,
+      batch_id: employee?.Batch?.id,
+      department_id: employee?.Department?.id,
+      process: employee?.Process?.id
+    };
+
+    return res.status(200).json({
+      message: 'Employee shift info fetched successfully',
+      data: formattedShiftInfo,
+      success: true
+    });
+
+  } catch (err) {
+    res.status(500).json({ message: 'Error fetching employee shift info', error: err.message });
+  }
+}
+
 
 module.exports = {
     getAllEmployees,
@@ -383,5 +429,6 @@ module.exports = {
     getEmployee,
     getEmployeePermissions,
     assignRolesToEmployee,
-    assignShiftBatchToEmployee
+    assignShiftBatchToEmployee,
+    getEmployeeShiftInfo
 }
