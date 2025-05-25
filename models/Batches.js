@@ -13,7 +13,8 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       this.hasMany(models.Employees, { foreignKey : 'batch_id', onDelete : 'NO ACTION', onUpdate: 'NO ACTION' })
       this.belongsTo(models.Shifts, { foreignKey : 'shift_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
-      this.hasMany(models.Batch_Breaks, { foreignKey : 'batch_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
+      this.hasMany(models.Batch_Breaks, { foreignKey : 'batch_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Attendances, { foreignKey : 'batch_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
   Batches.init({

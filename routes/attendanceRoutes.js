@@ -1,11 +1,17 @@
-// const express = require('express');
-// const router = express.Router();
-// const attendanceController = require('../controllers/attendanceController');
-// const {authMiddleware} = require('../middlewares/authMiddleware');
+const express = require('express');
+const router = express.Router();
+const { authMiddleware } = require('../middlewares/authMiddleware');
+const { checkPermission } = require('../middlewares/checkPermission');
+const { PERMISSIONS } = require('../constants');
+const { checkIn, getAllAttendanceRecords, checkOut, employeeAttendanceStatus, startOfficialBreak, endOfficialBreak, startPersonalBreak, endPersonalBreak } = require('../controllers/attendanceController');
 
-// router.use(authMiddleware);
+router.post('/check-in', authMiddleware, checkIn);
+router.get('/check-out', authMiddleware, checkOut);
+router.get('/start-official-break', authMiddleware, startOfficialBreak);
+router.get('/end-official-break', authMiddleware, endOfficialBreak);
+router.post('/start-personal-break', authMiddleware, startPersonalBreak);
+router.get('/end-personal-break', authMiddleware, endPersonalBreak);
+router.get('/employee-status', authMiddleware, employeeAttendanceStatus)
+router.get('/all', authMiddleware, checkPermission(""), getAllAttendanceRecords);
 
-// router.post('/mark', attendanceController.markAttendance);
-// router.get('/:employeeId', attendanceController.getAttendance);
-
-// module.exports = router;
+module.exports = router;

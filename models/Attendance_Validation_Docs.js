@@ -10,7 +10,7 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      this.belongsTo(models.Attendances, { foreignKey : 'attendance_id' , onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
+      this.belongsTo(models.Attendance_Events, { foreignKey : 'attendance_event_id' , onDelete : 'CASCADE', onUpdate: 'CASCADE' } )
     }
   }
   Attendance_Validation_Docs.init({

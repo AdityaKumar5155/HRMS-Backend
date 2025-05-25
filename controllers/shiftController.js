@@ -671,6 +671,7 @@ const getShift = async (req, res) => {
             end: shift.end,
             work_duration_minutes: shift.work_duration_minutes,
             personal_break_duration_minutes: shift.personal_break_duration_minutes,
+            is_active: shift.is_active,
             createdAt: shift.createdAt,
             updatedAt: shift.updatedAt,
             batches: (shift.Batches || []).map(batch => ({
@@ -852,6 +853,110 @@ const getShiftBatches = async (req, res) => {
         });
     }
 }
+
+const disableShift = async (req, res) => {
+    let transaction;
+    try {
+        const shift_id = parseInt(req?.params?.shift_id);
+        if (!(!isNaN(shift_id) && shift_id > 0)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Valid Shift ID is required'
+            })
+        }
+        const shift = await Shifts.findByPk(shift_id);
+        if (!shift) {
+            return res.status(404).json({
+                success: false,
+                message: 'Shift not found'
+            })
+        }
+        const isShiftActive = shift?.is_active;
+        if (!isShiftActive) {
+            return res.status(400).json({
+                success: false,
+                message: 'Shift is already inactive'
+            })
+        }
+        transaction = await sequelize.transaction();
+        await Shifts.update({ is_active: false },{
+            where: {
+                id: shift_id
+            },
+            transaction: transaction
+        })
+        try{
+            await transaction.commit();
+        } catch (error){
+            throw new Error("Error while saving shift");
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Shift has been disabled'
+        })
+    } catch (error) {
+        if (transaction){
+            await transaction.rollback();
+        }
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: 'Internal Server Error'
+        })
+    }
+}
+
+const enableShift = async (req, res) => {
+    let transaction;
+    try{
+        const shift_id = parseInt(req?.params?.shift_id);
+        if (!(!isNaN(shift_id) && shift_id > 0)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid shift id'
+            })
+        }
+        const shift = await Shifts.findByPk(shift_id);
+        if (!shift) {
+            return res.status(404).json({
+                success: false,
+                message: 'Shift not found'
+            })
+        }
+        const isShiftActive = shift?.is_active;
+        if (isShiftActive) {
+            return res.status(400).json({
+                success: false,
+                message: 'Shift is already active'
+            })
+        }
+        const transaction = await sequelize.transaction();
+        await Shifts.update({ is_active: true },{
+            where: { id: shift_id },
+            transaction: transaction
+        })
+        try{
+            await transaction.commit();
+        } catch (error){
+            throw new Error("Error while saving shift");
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Shift has been enabled'
+        })
+
+    } catch (error){
+        if (transaction){
+            await transaction.rollback();
+        }
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal Server Error'
+        })
+    }
+}
 module.exports = {
     createShift,
     updateShift,
@@ -859,5 +964,7 @@ module.exports = {
     getShift,
     deleteShift,
     getShiftSchedulingEmployees,
-    getShiftBatches
+    getShiftBatches,
+    disableShift,
+    enableShift
 }

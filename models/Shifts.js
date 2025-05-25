@@ -14,6 +14,7 @@ module.exports = (sequelize, DataTypes) => {
       this.hasMany(models.Employees, { foreignKey : 'shift_id', onDelete : 'NO ACTION', onUpdate: 'NO ACTION' })
       this.belongsTo(models.Processes, { foreignKey : 'process_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
       this.hasMany(models.Batches, { foreignKey : 'shift_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
+      this.hasMany(models.Attendances, { foreignKey : 'shift_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
     }
   }
   Shifts.init({
@@ -40,6 +41,11 @@ module.exports = (sequelize, DataTypes) => {
     },
     personal_break_duration_minutes: {
       type: DataTypes.INTEGER,
+      allowNull: false
+    },
+    is_active: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true,
       allowNull: false
     },
     createdAt: {
