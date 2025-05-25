@@ -1,4 +1,18 @@
-const { Employees, Employee_Roles, Departments, Designations, Branches, Processes, Roles, sequelize, Payrolls, Payroll_Components } = require('../models');
+const { 
+  Employees, 
+  Employee_Roles, 
+  Departments, 
+  Designations, 
+  Branches, 
+  Processes, 
+  Roles, 
+  sequelize, 
+  Payrolls, 
+  Payroll_Components,
+  Shifts,
+  Batches
+} = require('../models');
+
 const bcrypt = require('bcryptjs');
 const { passwordGenerator } = require('../utils/passwordGenerator');
 const getAllEmployees = async (req, res) => {
@@ -121,12 +135,18 @@ const getAllEmployees = async (req, res) => {
         } = req.body;
         const {first_name, last_name, mobile, email, address, city, state, pincode, country,
           aadhaar, aadhaar_doc, pan, pan_doc, tan, tan_doc, photo,
-          qualification, dob, secondary_education_doc, intermediate_education_doc,
+          qualification_id, dob, secondary_education_doc, intermediate_education_doc,
           graduation_doc, post_graduation_doc, passbook_doc, experience_doc,
           last_three_month_salary_doc, is_superadmin, on_leave, is_active,
-          department, designation, process, branch, roles} = employee_data;
+          department_id, designation_id, process_id, branch_id, roles} = employee_data;
         if (!first_name || !last_name || !mobile || !email ){
           return res.status(400).json({ message: 'Missing Fields', success: false });
+        }
+
+        // Check if employee already exists
+        const existingEmployee = await Employees.findOne({ where: { email } });
+        if (existingEmployee) {
+            return res.status(400).json({ message: 'Employee already exists', success: false });
         }
 
         // START TRANSACTION
@@ -179,10 +199,10 @@ const getAllEmployees = async (req, res) => {
         const newEmployee = await Employees.create({
             first_name, last_name, mobile, email, address, city, state, pincode, country,
             aadhaar, aadhaar_doc : aadhaar_doc, pan, pan_doc : pan_doc, tan, tan_doc: tan_doc, photo_doc: photo,
-            qualification, dob, secondary_education_doc : secondary_education_doc, intermediate_education_doc : intermediate_education_doc,
+            qualification_id, dob, secondary_education_doc : secondary_education_doc, intermediate_education_doc : intermediate_education_doc,
             graduation_doc : graduation_doc, post_graduation_doc: post_graduation_doc, passbook_doc: passbook_doc, experience_doc: experience_doc,
             last_three_month_salary_doc: last_three_month_salary_doc, is_superadmin, on_leave, is_active,
-            password: hashedPassword, department_id : department, designation_id: designation, process_id: process, branch_id: branch, payroll_id
+            password: hashedPassword, department_id : department_id, designation_id: designation_id, process_id: process_id, branch_id: branch_id, payroll_id
         }, {
           transaction
         });
@@ -309,6 +329,96 @@ const getEmployeePermissions = async (req, res) => {
     }
   };
 
+const assignShiftBatchToEmployee = async (req, res) => {
+    const { employeeId } = req.params;
+    const { shiftId, batchId } = req.body;
+
+    if (!employeeId || !shiftId || !batchId) {
+        return res.status(400).json({ message: 'Employee ID, Shift ID and Batch Id are required' });
+    }
+
+    try {
+        const employee = await Employees.findByPk(employeeId);
+        if (!employee) {
+            return res.status(404).json({ message: 'Employee not found' });
+        }
+
+        const shift = await Shifts.findOne({
+            where: {
+                id: shiftId,
+                process_id: employee.process_id,
+            }
+        });
+        if (!shift) {
+          return res.status(404).json({ message: 'Shift not found for the employee current process' });
+        }
+
+        const batch = await Batches.findOne({
+          where: {
+            id: batchId,
+            shift_id: shiftId,
+          }
+        })
+
+        if (!batch) {
+          return res.status(404).json({ message: 'Batch not found' });
+        }
+
+        employee.shift_id = shiftId;
+        employee.batch_id = batchId;
+        await employee.save();
+
+        res.json({ message: 'Shift and Batch assigned successfully', success: true });
+    } catch (err) {
+        res.status(500).json({ message: 'Error assigning shift', error: err.message });
+    }
+}
+
+const getEmployeeShiftInfo = async (req, res) => {
+  try{
+    const { employeeId } = req.params;
+    const employee = await Employees.findByPk(employeeId, {
+      include: [
+        {
+          model: Departments,
+          attributes: ['id'],
+        },
+        {
+          model: Processes,
+          attributes: ['id'],
+        },
+        {
+          model: Shifts,
+          attributes: ['id'],
+        },
+        {
+          model: Batches,
+          attributes: ['id'],
+        }
+      ]
+    });
+
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+
+    const formattedShiftInfo = {
+      shift_id: employee?.Shift?.id,
+      batch_id: employee?.Batch?.id,
+      department_id: employee?.Department?.id,
+      process: employee?.Process?.id
+    };
+
+    return res.status(200).json({
+      message: 'Employee shift info fetched successfully',
+      data: formattedShiftInfo,
+      success: true
+    });
+
+  } catch (err) {
+    res.status(500).json({ message: 'Error fetching employee shift info', error: err.message });
+  }
+}
 
 
 module.exports = {
@@ -318,5 +428,7 @@ module.exports = {
     createEmployee,
     getEmployee,
     getEmployeePermissions,
-    assignRolesToEmployee
+    assignRolesToEmployee,
+    assignShiftBatchToEmployee,
+    getEmployeeShiftInfo
 }

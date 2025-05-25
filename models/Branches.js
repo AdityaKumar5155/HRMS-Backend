@@ -5,6 +5,7 @@ module.exports = (sequelize, DataTypes) => {
   class Branches extends Model {
     static associate(models) {
       this.hasMany(models.Employees, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Attendances, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
