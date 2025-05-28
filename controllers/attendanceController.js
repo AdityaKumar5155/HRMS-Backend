@@ -23,6 +23,8 @@ const subtractTimes = require('../helpers/subtractTimes');
 const { isTime1GreaterThanTime2 } = require('../helpers/isTime1GreaterThanTime2');
 const sumBreakTime = require('../helpers/sumBreakTime');
 const addTimes = require('../helpers/addTimes');
+const durationBetweenTimestamps = require('../helpers/durationBetweenTimestamps');
+const getCurrentUTCTimestamp = require('../helpers/getCurrentUTCTimestamp');
 const checkIn = async (req, res) => {
     let transaction;
     try{
@@ -546,12 +548,17 @@ const checkOut = async (req, res) => {
         const officialBreakTime = sumBreakTime(breakEvents, "OFFICIAL_BREAK");
         const totalBreakTime = addTimes(personalBreakTime, officialBreakTime);
 
-        const checkInTime = timestampToTime(attendance?.createdAt)
+        const checkInTime = attendance?.createdAt;
         console.log(checkInTime)
         console.log(currentUTCTime)
-        const checkedInTime = subtractTimes(currentUTCTime, checkInTime);
+        const checkedInTime = durationBetweenTimestamps(getCurrentUTCTimestamp(), checkInTime);
         console.log(checkedInTime);
         const workTime = subtractTimes(checkedInTime, totalBreakTime);
+        console.log("Work Time: ", workTime);
+        console.log("Personal Break Time: ", personalBreakTime);
+        console.log("Official Break Time: ", officialBreakTime);
+        console.log("Total Break Time: ", totalBreakTime);
+
         console.log(workTime)
         const allotedWorkTime = attendance?.alloted_work_time;
         const doesEmployeeCompletedWorkTime = isTime1GreaterThanTime2(workTime, allotedWorkTime);
@@ -698,7 +705,7 @@ const employeeAttendanceStatus = async (req, res) => {
                 message: 'Unauthorized',
             })
         }
-        const employee = await Employees.findByPk(employeeId,{
+        const employee = await Employees.findByPk(employeeId, {
             include: [
                 {
                     model: Attendances,
@@ -708,17 +715,20 @@ const employeeAttendanceStatus = async (req, res) => {
                     required: false,
                     include: [
                         {
-                            model: Attendance_Events,
+                            model: Attendance_Events
                         }
                     ]
                 },
                 {
-                            model: Shifts
-                        }
+                    model: Shifts
+                }
+            ],
+            order: [
+                [Attendances, Attendance_Events, 'createdAt', 'ASC']
             ]
-        })
+        });
 
-        console.log(employee)
+        // console.log(employee)
 
         if (!employee?.id){
             return res.status(404).json({
@@ -761,11 +771,13 @@ const employeeAttendanceStatus = async (req, res) => {
 
         const inBreak = attendance?.on_break;
         const checkedOut = attendance?.checked_out;
-        const checkInTime = timestampToTime(attendance?.createdAt);
+        const checkInTime = attendance?.createdAt;
         
         // Calculate used break times
         const usedPersonalBreakTime = sumBreakTime(breakEvents, "PERSONAL_BREAK");
         const usedOfficialBreakTime = sumBreakTime(breakEvents, "OFFICIAL_BREAK");
+
+        const totalBreakTimeUsed = addTimes(usedPersonalBreakTime, usedOfficialBreakTime);
         
         // Get alloted break times
         const allotedPersonalBreakTime = attendance?.alloted_personal_break_time;
@@ -776,6 +788,10 @@ const employeeAttendanceStatus = async (req, res) => {
         const remainingOfficialBreakTime = subtractTimes(allotedOfficialBreakTime, usedOfficialBreakTime);
         
         const allotedWorkTime = attendance?.alloted_work_time;
+        const totalCheckedInTime = durationBetweenTimestamps(getCurrentUTCTimestamp(), checkInTime);
+        const achievedWorkTime = subtractTimes(totalCheckedInTime, totalBreakTimeUsed);
+        const hasCompletedWorkTime = isTime1GreaterThanTime2(achievedWorkTime, allotedWorkTime);
+
         let isOfficialBreakTime = false;
 
         for (const batchBreak of breakEvents) {
@@ -796,10 +812,17 @@ const employeeAttendanceStatus = async (req, res) => {
             checked_out: checkedOut,
             check_in_time: checkInTime,
             remaining_personal_break_time: remainingPersonalBreakTime,
+            used_personal_break_time: usedPersonalBreakTime,
+            alloted_personal_break_time: allotedPersonalBreakTime,
             remaining_official_break_time: remainingOfficialBreakTime,
+            used_official_break_time: usedOfficialBreakTime,
+            alloted_official_break_time: allotedOfficialBreakTime,
+            total_break_time_used: totalBreakTimeUsed,
             alloted_work_time: allotedWorkTime,
+            achieved_work_time: achievedWorkTime,
             is_official_break_time: isOfficialBreakTime,
-            is_shift_started: isShiftStarted
+            is_shift_started: isShiftStarted,
+            has_completed_work_time: hasCompletedWorkTime,
         }
 
 
