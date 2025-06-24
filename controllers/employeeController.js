@@ -135,7 +135,7 @@ const getAllEmployees = async (req, res) => {
         } = req.body;
         const {first_name, last_name, mobile, email, address, city, state, pincode, country,
           aadhaar, aadhaar_doc, pan, pan_doc, tan, tan_doc, photo,
-          qualification_id, dob, secondary_education_doc, intermediate_education_doc,
+          qualification, dob, secondary_education_doc, intermediate_education_doc,
           graduation_doc, post_graduation_doc, passbook_doc, experience_doc,
           last_three_month_salary_doc, is_superadmin, on_leave, is_active,
           department_id, designation_id, process_id, branch_id, roles} = employee_data;
@@ -199,7 +199,7 @@ const getAllEmployees = async (req, res) => {
         const newEmployee = await Employees.create({
             first_name, last_name, mobile, email, address, city, state, pincode, country,
             aadhaar, aadhaar_doc : aadhaar_doc, pan, pan_doc : pan_doc, tan, tan_doc: tan_doc, photo_doc: photo,
-            qualification_id, dob, secondary_education_doc : secondary_education_doc, intermediate_education_doc : intermediate_education_doc,
+            qualification, dob, secondary_education_doc : secondary_education_doc, intermediate_education_doc : intermediate_education_doc,
             graduation_doc : graduation_doc, post_graduation_doc: post_graduation_doc, passbook_doc: passbook_doc, experience_doc: experience_doc,
             last_three_month_salary_doc: last_three_month_salary_doc, is_superadmin, on_leave, is_active,
             password: hashedPassword, department_id : department_id, designation_id: designation_id, process_id: process_id, branch_id: branch_id, payroll_id

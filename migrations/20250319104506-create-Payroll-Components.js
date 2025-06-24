@@ -12,12 +12,7 @@ module.exports = {
       },
       payroll_id: {
         type: Sequelize.INTEGER,
-        references: {
-            model: 'Payrolls',
-            key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: false,
       },
       payroll_field: {
         type: Sequelize.STRING(100),
@@ -28,10 +23,25 @@ module.exports = {
         allowNull: false,
       }
     });
-    
-    await queryInterface.addIndex('Payroll_Components', ['payroll_id', 'payroll_field'], {
-      unique: true,
-      name: 'unique_payroll_component_field',
+
+    // Add foreign key constraint
+    await queryInterface.addConstraint('Payroll_Components', {
+      fields: ['payroll_id'],
+      type: 'foreign key',
+      name: 'fk_payroll_components_payroll_id',
+      references: {
+        table: 'Payrolls',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    // Add unique constraint
+    await queryInterface.addConstraint('Payroll_Components', {
+      fields: ['payroll_id', 'payroll_field'],
+      type: 'unique',
+      name: 'unique_payroll_id_field',
     });
   },
 

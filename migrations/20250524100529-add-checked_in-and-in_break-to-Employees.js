@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  up: async (queryInterface, Sequelize) => {
+  async up(queryInterface, Sequelize) {
     await queryInterface.addColumn('Employees', 'checked_in', {
       type: Sequelize.BOOLEAN,
       allowNull: false,
@@ -16,7 +16,7 @@ module.exports = {
     });
   },
 
-  down: async (queryInterface, Sequelize) => {
+  async down(queryInterface, Sequelize) {
     await queryInterface.removeColumn('Employees', 'checked_in');
     await queryInterface.removeColumn('Employees', 'in_break');
   }

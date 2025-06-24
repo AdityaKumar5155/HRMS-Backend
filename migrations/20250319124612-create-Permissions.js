@@ -13,8 +13,14 @@ module.exports = {
       name: {
         type: Sequelize.STRING(100),
         allowNull: false,
-        unique: true,
-      }
+      },
+    });
+
+    // Optional: Add named unique constraint for 'name'
+    await queryInterface.addConstraint('Permissions', {
+      fields: ['name'],
+      type: 'unique',
+      name: 'unique_permission_name',
     });
   },
 

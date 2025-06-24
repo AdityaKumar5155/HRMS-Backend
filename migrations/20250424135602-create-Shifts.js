@@ -1,6 +1,7 @@
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */
+
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Shifts', {
@@ -19,25 +20,19 @@ module.exports = {
       },
       end: {
         type: Sequelize.TIME,
-        allowNull: false
+        allowNull: false,
       },
-      work_duration_minutes:{
+      work_duration_minutes: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        allowNull: false,
       },
-      personal_break_duration_minutes:{
+      personal_break_duration_minutes: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        allowNull: false,
       },
       process_id: {
         type: Sequelize.STRING,
         allowNull: false,
-        references: {
-          model: 'Processes', // ensure this matches the table name in your DB
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
       },
       createdAt: {
         type: 'TIMESTAMP',
@@ -48,18 +43,31 @@ module.exports = {
         type: 'TIMESTAMP',
         allowNull: false,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
-      }
+      },
     });
 
-    // Add composite unique constraint
+    // Add foreign key constraint for process_id
+    await queryInterface.addConstraint('Shifts', {
+      fields: ['process_id'],
+      type: 'foreign key',
+      name: 'fk_shifts_process_id',
+      references: {
+        table: 'Processes',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    // Add composite unique constraint for process_id + name
     await queryInterface.addConstraint('Shifts', {
       fields: ['process_id', 'name'],
       type: 'unique',
-      name: 'unique_process_shift_name'
+      name: 'unique_process_shift_name',
     });
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('Shifts');
-  }
+  },
 };

@@ -12,18 +12,26 @@ module.exports = {
       },
       attendance_id: {
         type: Sequelize.INTEGER,
+        allowNull: false,
         unique: true,
-        references: {
-          model: 'Attendances',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
       },
       validation_doc: {
         type: Sequelize.STRING,
         allowNull: false,
-      }
+      },
+    });
+
+    // Add foreign key constraint for attendance_id
+    await queryInterface.addConstraint('Attendance_Validation_Docs', {
+      fields: ['attendance_id'],
+      type: 'foreign key',
+      name: 'fk_attendance_validation_docs_attendance_id',
+      references: {
+        table: 'Attendances',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
     });
   },
 

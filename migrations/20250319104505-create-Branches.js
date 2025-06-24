@@ -45,10 +45,16 @@ module.exports = {
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       },
     });
+
+    // Add unique constraint for name
+    await queryInterface.addConstraint('Branches', {
+      fields: ['name'],
+      type: 'unique',
+      name: 'unique_branch_name',
+    });
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('Branches');
   }
 };
-

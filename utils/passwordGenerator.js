@@ -1,5 +1,4 @@
-const passwordGenerator = () => {
-    const length = 12;
+const passwordGenerator = (length = 12) => {
     const upperCase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     const lowerCase = "abcdefghijklmnopqrstuvwxyz";
     const numbers = "0123456789";

@@ -20,12 +20,7 @@ module.exports = {
       },
       department_id: {
         type: Sequelize.STRING,
-        references: {
-          model: 'Departments',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: false,
       },
       createdAt: {
         type: 'TIMESTAMP',
@@ -38,10 +33,22 @@ module.exports = {
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       },
     });
+
+    // Add foreign key constraint separately
+    await queryInterface.addConstraint('Processes', {
+      fields: ['department_id'],
+      type: 'foreign key',
+      name: 'fk_processes_department_id',
+      references: {
+        table: 'Departments',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('Processes');
   },
 };
-
