@@ -1,8 +1,7 @@
 'use strict';
 const { Model } = require('sequelize');
 const { UTCtoIST } = require('../utils/UTCtoIST');
-module.exports = (sequelize, DataTypes) => {
-  class Employees extends Model {
+module.exports = (sequelize, DataTypes) => {  class Employees extends Model {
     static associate(models) {
       this.belongsTo(models.Departments, { foreignKey: 'department_id' , onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsTo(models.Designations, { foreignKey: 'designation_id' ,onDelete: 'CASCADE', onUpdate: 'CASCADE' });
@@ -10,11 +9,21 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.Branches, { foreignKey: 'branch_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.hasMany(models.Announcements, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.belongsToMany(models.Roles, { foreignKey: 'employee_id', otherKey: 'role_id', through: models.Employee_Roles, onDelete: 'CASCADE', onUpdate: 'CASCADE '})
-      this.belongsTo(models.Payrolls, { foreignKey: 'payroll_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
-      this.belongsTo(models.Qualifications, { foreignKey: 'qualification_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' })
+      this.belongsTo(models.Payrolls, { foreignKey: 'payroll_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' })
       this.belongsTo(models.Shifts, { foreignKey: 'shift_id', onDelete: 'NO ACTION', onUpdate: 'NO ACTION' });
       this.belongsTo(models.Batches, { foreignKey: 'batch_id', onDelete: 'NO ACTION', onUpdate: 'NO ACTION' });
       this.hasMany(models.Attendances, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+
+      // Leave Management Associations
+      this.hasMany(models.Leave_Applications, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Leave_Balances, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Leave_History, { foreignKey: 'employee_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+
+      this.hasMany(models.Join_Us_Requests, { foreignKey: 'action_by', as: "JoinUsRequestsActedOn", onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+
+      this.hasMany(models.Join_Us_Request_Events, { foreignKey: 'employee_id',  as:"JoinUsRequestEvents", onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+
+      this.hasMany(models.Employee_Events, { foreignKey: 'employee_id', as: "Events" ,onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 
@@ -40,6 +49,30 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       unique: true
     },
+    mothers_name: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    fathers_name: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    age: {
+      type: DataTypes.INTEGER,
+      allowNull: false
+    },
+    gender: {
+      type: DataTypes.ENUM('male', 'female'),
+      allowNull: false
+    },
+    qualification: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    landmark: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
     address: {
       type: DataTypes.TEXT,
       allowNull: false,
@@ -60,6 +93,34 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
+    permanent_address_landmark: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    permanent_street_address: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    permanent_address_city: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    permanent_address_state: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    permanent_address_country:{
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    permanent_address_postal_code:{
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+    is_permanent_address_same: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false
+    },
     aadhaar: {
       type: DataTypes.STRING,
       allowNull: false,
@@ -76,14 +137,6 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: true,
     },
-    tan : {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    tan_doc: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
     photo_doc: {
       type: DataTypes.STRING,
       allowNull: true,
@@ -91,6 +144,14 @@ module.exports = (sequelize, DataTypes) => {
     dob: {
       type: DataTypes.DATEONLY,
       allowNull: false,
+    },
+    blood_group: {
+      type: DataTypes.ENUM(["A+","A-","B+","B-","AB+","AB-","O+","O-"]),
+      allowNull: false
+    },
+    marital_status: {
+      type: DataTypes.ENUM(["Single","Married"]),
+      allowNull: false
     },
     secondary_education_doc : {
       type: DataTypes.STRING,
@@ -144,6 +205,14 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false,
+    },
+    date_of_joining: {
+      type: DataTypes.DATEONLY,
+      allowNull: false
+    },
+    probation_ends_at: {
+      type: DataTypes.DATEONLY,
+      allowNull: false
     },
     password: {
       type: DataTypes.STRING,
