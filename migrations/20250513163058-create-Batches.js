@@ -1,6 +1,7 @@
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */
+
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Batches', {
@@ -16,12 +17,6 @@ module.exports = {
       shift_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        references: {
-          model: 'Shifts', // ensure this matches the table name in your DB
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
       },
       createdAt: {
         type: 'TIMESTAMP',
@@ -32,14 +27,27 @@ module.exports = {
         type: 'TIMESTAMP',
         allowNull: false,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
-      }
+      },
     });
 
-    // Add composite unique constraint
+    // Add foreign key constraint for shift_id
+    await queryInterface.addConstraint('Batches', {
+      fields: ['shift_id'],
+      type: 'foreign key',
+      name: 'fk_batches_shift_id',
+      references: {
+        table: 'Shifts',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    // Add composite unique constraint for shift_id + name
     await queryInterface.addConstraint('Batches', {
       fields: ['shift_id', 'name'],
       type: 'unique',
-      name: 'unique_shift_batch_name'
+      name: 'unique_shift_batch_name',
     });
   },
 

@@ -212,7 +212,7 @@ module.exports = (sequelize, DataTypes) => {  class Employees extends Model {
     },
     probation_ends_at: {
       type: DataTypes.DATEONLY,
-      allowNull: false
+      allowNull: true
     },
     password: {
       type: DataTypes.STRING,

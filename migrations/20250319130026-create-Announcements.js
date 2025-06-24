@@ -12,12 +12,6 @@ module.exports = {
       employee_id: {
         type: Sequelize.STRING,
         allowNull: false,
-        references: {
-          model: 'Employees',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
       },
       title: {
         type: Sequelize.STRING(200),
@@ -38,10 +32,22 @@ module.exports = {
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       },
     });
+
+    // Add foreign key constraint for employee_id
+    await queryInterface.addConstraint('Announcements', {
+      fields: ['employee_id'],
+      type: 'foreign key',
+      name: 'fk_announcements_employee_id',
+      references: {
+        table: 'Employees',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('Announcements');
   }
 };
-

@@ -3,6 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
+    // Step 1: Create Table
     await queryInterface.createTable('Join_Us_Requests', {
       id: {
         type: Sequelize.INTEGER,
@@ -60,53 +61,23 @@ module.exports = {
       },
       created_by: {
         type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: true
       },
       cancelled_by: {
         type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: true
       },
       revoked_by: {
         type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: true
       },
       onboarded_by: {
         type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: true
       },
       reattempt_requested_by: {
         type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: true
       },
       createdAt: {
         type: Sequelize.DATE,
@@ -116,19 +87,58 @@ module.exports = {
       updatedAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
-        onUpdate: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
       }
     });
 
-    // Add indexes
+    // Step 2: Add Foreign Key Constraints
+    const fkFields = [
+      'created_by',
+      'cancelled_by',
+      'revoked_by',
+      'onboarded_by',
+      'reattempt_requested_by'
+    ];
+
+    for (const field of fkFields) {
+      await queryInterface.addConstraint('Join_Us_Requests', {
+        fields: [field],
+        type: 'foreign key',
+        name: `fk_join_us_requests_${field}`,
+        references: {
+          table: 'Employees',
+          field: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
+      });
+    }
+
+    // Step 3: Add Index
     await queryInterface.addIndex('Join_Us_Requests', ['email'], {
       unique: true,
       name: 'join_us_requests_email_unique'
     });
   },
 
-  async down(queryInterface, Sequelize) {
+  async down(queryInterface) {
+    // Step 1: Remove Index
+    await queryInterface.removeIndex('Join_Us_Requests', 'join_us_requests_email_unique');
+
+    // Step 2: Remove Foreign Key Constraints
+    const fkFields = [
+      'created_by',
+      'cancelled_by',
+      'revoked_by',
+      'onboarded_by',
+      'reattempt_requested_by'
+    ];
+
+    for (const field of fkFields) {
+      await queryInterface.removeConstraint('Join_Us_Requests', `fk_join_us_requests_${field}`);
+    }
+
+    // Step 3: Drop Table
     await queryInterface.dropTable('Join_Us_Requests');
   }
 };

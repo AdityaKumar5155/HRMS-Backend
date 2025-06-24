@@ -3,18 +3,20 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    // 1. Add the column as nullable first to avoid breaking existing records
+    // Step 1: Add the column as nullable
     await queryInterface.addColumn('Employees', 'date_of_joining', {
       type: Sequelize.DATEONLY,
       allowNull: true,
     });
 
-    // 2. Set current date for existing records
+    // Step 2: Update existing records with current date
     await queryInterface.sequelize.query(`
-      UPDATE Employees SET date_of_joining = CURDATE() WHERE date_of_joining IS NULL
-    `);
+      UPDATE Employees 
+      SET date_of_joining = CURDATE() 
+      WHERE date_of_joining IS NULL
+    `, { raw: true });
 
-    // 3. Alter the column to make it non-nullable
+    // Step 3: Alter column to be non-nullable
     await queryInterface.changeColumn('Employees', 'date_of_joining', {
       type: Sequelize.DATEONLY,
       allowNull: false,

@@ -13,7 +13,6 @@ module.exports = {
       name: {
         type: Sequelize.STRING,
         allowNull: false,
-        unique: true,
       },
       createdAt: {
         type: 'TIMESTAMP',
@@ -26,10 +25,16 @@ module.exports = {
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       },
     });
+
+    // Add unique constraint for 'name' column with a custom name
+    await queryInterface.addConstraint('Qualifications', {
+      fields: ['name'],
+      type: 'unique',
+      name: 'unique_qualification_name',
+    });
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('Qualifications');
   }
 };
-

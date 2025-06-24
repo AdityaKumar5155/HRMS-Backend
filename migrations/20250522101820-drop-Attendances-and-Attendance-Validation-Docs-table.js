@@ -9,7 +9,7 @@ module.exports = {
   },
 
   async down(queryInterface, Sequelize) {
-    // Recreate Attendances table
+    // Recreate Attendances table (without inline FK)
     await queryInterface.createTable('Attendances', {
       id: {
         type: Sequelize.INTEGER,
@@ -19,12 +19,6 @@ module.exports = {
       employee_id: {
         type: Sequelize.STRING,
         allowNull: false,
-        references: {
-          model: 'Employees',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
       },
       event: {
         type: Sequelize.STRING,
@@ -42,7 +36,20 @@ module.exports = {
       },
     });
 
-    // Recreate Attendance_Validation_Docs table
+    // Add named FK constraint to Attendances
+    await queryInterface.addConstraint('Attendances', {
+      fields: ['employee_id'],
+      type: 'foreign key',
+      name: 'fk_attendances_employee_id',
+      references: {
+        table: 'Employees',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    // Recreate Attendance_Validation_Docs table (without inline FK)
     await queryInterface.createTable('Attendance_Validation_Docs', {
       id: {
         type: Sequelize.INTEGER,
@@ -52,17 +59,24 @@ module.exports = {
       attendance_id: {
         type: Sequelize.INTEGER,
         unique: true,
-        references: {
-          model: 'Attendances',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
       },
       validation_doc: {
         type: Sequelize.STRING,
         allowNull: false,
-      }
+      },
+    });
+
+    // Add named FK constraint to Attendance_Validation_Docs
+    await queryInterface.addConstraint('Attendance_Validation_Docs', {
+      fields: ['attendance_id'],
+      type: 'foreign key',
+      name: 'fk_attendance_validation_docs_attendance_id',
+      references: {
+        table: 'Attendances',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
     });
   }
 };

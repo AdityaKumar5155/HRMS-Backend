@@ -1,6 +1,6 @@
 'use strict';
 
-/** @type {import('sequelize-cli').Migration} **/
+/** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Leave_Applications', {
@@ -11,11 +11,7 @@ module.exports = {
       },
       leave_policy_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'Leave_Policies',
-          key: 'id'
-        }
+        allowNull: false
       },
       leave_days: {
         type: Sequelize.INTEGER,
@@ -45,21 +41,11 @@ module.exports = {
       },
       action_by: {
         type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        }
+        allowNull: true
       },
       employee_id: {
         type: Sequelize.STRING,
-        allowNull: false,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
+        allowNull: false
       },
       status: {
         type: Sequelize.ENUM('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'),
@@ -80,6 +66,43 @@ module.exports = {
         allowNull: false,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
       }
+    });
+
+    // Foreign key constraints
+    await queryInterface.addConstraint('Leave_Applications', {
+      fields: ['leave_policy_id'],
+      type: 'foreign key',
+      name: 'fk_leave_applications_leave_policy',
+      references: {
+        table: 'Leave_Policies',
+        field: 'id'
+      },
+      onDelete: 'NO ACTION',
+      onUpdate: 'NO ACTION'
+    });
+
+    await queryInterface.addConstraint('Leave_Applications', {
+      fields: ['action_by'],
+      type: 'foreign key',
+      name: 'fk_leave_applications_action_by_employee',
+      references: {
+        table: 'Employees',
+        field: 'id'
+      },
+      onDelete: 'NO ACTION',
+      onUpdate: 'NO ACTION'
+    });
+
+    await queryInterface.addConstraint('Leave_Applications', {
+      fields: ['employee_id'],
+      type: 'foreign key',
+      name: 'fk_leave_applications_employee',
+      references: {
+        table: 'Employees',
+        field: 'id'
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE'
     });
   },
 

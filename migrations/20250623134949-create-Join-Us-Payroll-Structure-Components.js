@@ -11,23 +11,11 @@ module.exports = {
       },
       payroll_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'Join_Us_Payroll_Structures',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: false
       },
       component_policy_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'Payroll_Component_Policies',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: false
       },
       payroll_value: {
         type: Sequelize.DECIMAL(10, 2),
@@ -46,6 +34,32 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: false
       }
+    });
+
+    // Add foreign key for payroll_id
+    await queryInterface.addConstraint('Join_Us_Payroll_Structure_Components', {
+      fields: ['payroll_id'],
+      type: 'foreign key',
+      name: 'fk_join_us_payroll_structure_components_payroll_id',
+      references: {
+        table: 'Join_Us_Payroll_Structures',
+        field: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE'
+    });
+
+    // Add foreign key for component_policy_id
+    await queryInterface.addConstraint('Join_Us_Payroll_Structure_Components', {
+      fields: ['component_policy_id'],
+      type: 'foreign key',
+      name: 'fk_join_us_payroll_structure_components_component_policy_id',
+      references: {
+        table: 'Payroll_Component_Policies',
+        field: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE'
     });
   },
 

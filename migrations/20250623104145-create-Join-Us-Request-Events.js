@@ -30,23 +30,11 @@ module.exports = {
       },
       join_us_request_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'Join_Us_Requests',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: false
       },
       action_by: {
         type: Sequelize.STRING,
-        allowNull: false,
-        references: {
-          model: 'Employees',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: false
       },
       createdAt: {
         type: Sequelize.DATE,
@@ -56,6 +44,32 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: false
       }
+    });
+
+    // Foreign key for join_us_request_id
+    await queryInterface.addConstraint('Join_Us_Request_Events', {
+      fields: ['join_us_request_id'],
+      type: 'foreign key',
+      name: 'fk_join_us_request_events_join_us_request_id',
+      references: {
+        table: 'Join_Us_Requests',
+        field: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE'
+    });
+
+    // Foreign key for action_by
+    await queryInterface.addConstraint('Join_Us_Request_Events', {
+      fields: ['action_by'],
+      type: 'foreign key',
+      name: 'fk_join_us_request_events_action_by',
+      references: {
+        table: 'Employees',
+        field: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE'
     });
   },
 

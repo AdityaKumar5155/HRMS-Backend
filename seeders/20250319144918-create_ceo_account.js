@@ -9,7 +9,7 @@ module.exports = {  up: async (queryInterface, Sequelize) => {
         first_name: 'Tejash',
         last_name: 'Parekh',
         mobile: '9876543210',
-        email: 'tejash.p@firsttracksolution.in',
+        email: 'tejash.p@firsttracksolutiontechnologies.com',
         password: '$2a$12$UgGNpMk3y05GffWoJEtkdusDRMLuZavFov1uVMKoWKr10KqGw4ezO',
         address: '123 Main Street, Saheed Nagar',
         city: 'Bhubaneshwar',
@@ -39,7 +39,8 @@ module.exports = {  up: async (queryInterface, Sequelize) => {
         checked_in: false,
         in_break: false,
         date_of_joining: '2024-01-01',
-        
+        marital_status: 'Married',
+        blood_group: 'B+',
         mothers_name: 'Priya Parekh',
         fathers_name: 'Rajesh Parekh',
         age: 33,

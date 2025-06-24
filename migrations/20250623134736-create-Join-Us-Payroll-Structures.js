@@ -11,13 +11,7 @@ module.exports = {
       },
       join_us_request_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'Join_Us_Requests',
-          key: 'id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        allowNull: false
       },
       createdAt: {
         type: Sequelize.DATE,
@@ -27,6 +21,19 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: false
       }
+    });
+
+    // Foreign key constraint for join_us_request_id
+    await queryInterface.addConstraint('Join_Us_Payroll_Structures', {
+      fields: ['join_us_request_id'],
+      type: 'foreign key',
+      name: 'fk_join_us_payroll_structures_join_us_request_id',
+      references: {
+        table: 'Join_Us_Requests',
+        field: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE'
     });
   },
 

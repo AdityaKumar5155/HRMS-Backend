@@ -13,7 +13,6 @@ module.exports = {
       name: {
         type: Sequelize.STRING(100),
         allowNull: false,
-        unique: true,
       },
       createdAt: {
         type: 'TIMESTAMP',
@@ -25,6 +24,13 @@ module.exports = {
         allowNull: false,
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       },
+    });
+
+    // Optional: Add unique constraint on 'name' column explicitly
+    await queryInterface.addConstraint('Roles', {
+      fields: ['name'],
+      type: 'unique',
+      name: 'unique_role_name',
     });
   },
 

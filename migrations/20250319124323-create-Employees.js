@@ -25,7 +25,7 @@ module.exports = {
       email: {
         type: Sequelize.STRING,
         allowNull: false,
-        unique: true
+        unique: true,
       },
       address: {
         type: Sequelize.TEXT,
@@ -77,12 +77,7 @@ module.exports = {
       },
       qualification_id: {
         type: Sequelize.INTEGER,
-        references: {
-          model: 'Qualifications',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: true,
       },
       dob: {
         type: Sequelize.DATEONLY,
@@ -118,48 +113,23 @@ module.exports = {
       },
       department_id: {
         type: Sequelize.STRING,
-        references: {
-          model: 'Departments',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: true,
       },
       designation_id: {
         type: Sequelize.STRING,
-        references: {
-          model: 'Designations',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: true,
       },
       process_id: {
         type: Sequelize.STRING,
-        references: {
-          model: 'Processes',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: true,
       },
       branch_id: {
         type: Sequelize.STRING,
-        references: {
-          model: 'Branches',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
+        allowNull: true,
       },
       payroll_id: {
         type: Sequelize.INTEGER,
-        references: {
-          model: 'Payrolls',
-          key: 'id',
-        },
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        allowNull: true,
       },
       is_superadmin: {
         type: Sequelize.BOOLEAN,
@@ -178,7 +148,7 @@ module.exports = {
       },
       password: {
         type: Sequelize.STRING,
-        allowNull: false
+        allowNull: false,
       },
       createdAt: {
         type: 'TIMESTAMP',
@@ -191,10 +161,82 @@ module.exports = {
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
       },
     });
+
+    // Foreign Key Constraints
+    await queryInterface.addConstraint('Employees', {
+      fields: ['qualification_id'],
+      type: 'foreign key',
+      name: 'fk_employees_qualification_id',
+      references: {
+        table: 'Qualifications',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    await queryInterface.addConstraint('Employees', {
+      fields: ['department_id'],
+      type: 'foreign key',
+      name: 'fk_employees_department_id',
+      references: {
+        table: 'Departments',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    await queryInterface.addConstraint('Employees', {
+      fields: ['designation_id'],
+      type: 'foreign key',
+      name: 'fk_employees_designation_id',
+      references: {
+        table: 'Designations',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    await queryInterface.addConstraint('Employees', {
+      fields: ['process_id'],
+      type: 'foreign key',
+      name: 'fk_employees_process_id',
+      references: {
+        table: 'Processes',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    await queryInterface.addConstraint('Employees', {
+      fields: ['branch_id'],
+      type: 'foreign key',
+      name: 'fk_employees_branch_id',
+      references: {
+        table: 'Branches',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
+
+    await queryInterface.addConstraint('Employees', {
+      fields: ['payroll_id'],
+      type: 'foreign key',
+      name: 'fk_employees_payroll_id',
+      references: {
+        table: 'Payrolls',
+        field: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    });
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('Employees');
-  }
+  },
 };
-

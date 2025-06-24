@@ -1,34 +1,35 @@
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */
+
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('OrganizationPolicies', {
       id: {
         type: Sequelize.STRING,
+        allowNull: false,
         primaryKey: true,
-        allowNull: false
       },
       payroll_cycle_date: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        defaultValue: 7
+        defaultValue: 7,
       },
       payroll_verification_days: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        defaultValue: 2
+        defaultValue: 2,
       },
       createdAt: {
         type: 'TIMESTAMP',
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
         type: 'TIMESTAMP',
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
-      }
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
+      },
     });
   },
 
