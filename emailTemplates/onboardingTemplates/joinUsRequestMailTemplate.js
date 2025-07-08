@@ -1,4 +1,5 @@
 const hrEmail = require('../../utils/hrEmail');
+const escapeHtml = require('escape-html');
 
 const mailOptions = (recipientEmail, joinUsPassword) => ({
     from: process.env.HR_EMAIL,
@@ -15,7 +16,7 @@ const mailOptions = (recipientEmail, joinUsPassword) => ({
         <p><strong>Your Credentials:</strong></p>
         <ul style="list-style: none; padding-left: 0;">
           <li><strong>Email:</strong> ${recipientEmail}</li>
-          <li><strong>Password:</strong> ${joinUsPassword}</li>
+          <li><strong>Password:</strong> ${escapeHtml(joinUsPassword)}</li>
         </ul>
 
         <p>Please make sure to fill out the form as soon as possible to complete your request.</p>

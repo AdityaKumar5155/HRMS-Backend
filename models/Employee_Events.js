@@ -52,9 +52,51 @@ module.exports = (sequelize, DataTypes) => {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       })
+      this.belongsTo(models.Shifts, {
+        foreignKey: 'old_shift_id',
+        as: 'OldShift',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.Shifts, {
+        foreignKey: 'new_shift_id',
+        as: 'NewShift',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.Batches, {
+        foreignKey: 'old_batch_id',
+        as: 'OldBatch',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.Batches, {
+        foreignKey: 'new_batch_id',
+        as: 'NewBatch',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.Payrolls, {
+        foreignKey: 'old_payroll_id',
+        as: 'OldPayroll',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.Payrolls, {
+        foreignKey: 'new_payroll_id',
+        as: 'NewPayroll',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
       this.belongsTo(models.Employees, {
         foreignKey: 'employee_id',
         as: 'Employee',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      });
+      this.belongsTo(models.Employees, {
+        foreignKey: 'action_by',
+        as: 'ActionTaker',
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       });
@@ -69,33 +111,21 @@ module.exports = (sequelize, DataTypes) => {
     },
     name: {
         type: DataTypes.ENUM([
-          'ONBOARDING',
-          'PROBATION_STARTED',
-          'PROBATION_ENDED',
-          'DEPARTMENT_CHANGE',
-          'DESIGNATION_CHANGE',
-          'PROCESS_CHANGE',
-          'BRANCH_CHANGE',
-          'PROMOTION',
-          'INCREMENT',
-          'DECREMENT',
+          'JOINED',
+          'PROBATION STARTED',
+          'PROBATION ENDED',
+          'DEPARTMENT CHANGE',
+          'DESIGNATION CHANGE',
+          'PROCESS CHANGE',
+          'BRANCH CHANGE',
+          'EMPLOYEE SCHEDULING',
+          'PAYROLL UPDATE',
           'TERMINATED',
           'RESIGNED',
-          'REHIRED'
+          'LEFT COMPANY',
+          'REJOINED'
         ]),
         allowNull: false
-    },
-    old_ctc: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true
-    },
-    new_ctc: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true
-    },
-    effective_from: {
-        type: DataTypes.DATEONLY,
-        allowNull: true
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -120,7 +150,7 @@ module.exports = (sequelize, DataTypes) => {
       fields: ['employee_id']       // index on employee_id
     },
     {
-      fields: ['event_type']        // index on event_type (if renamed from `name`)
+      fields: ['name']        // index on event_type (if renamed from `name`)
     },
     {
       fields: ['createdAt']         // useful for time-based queries

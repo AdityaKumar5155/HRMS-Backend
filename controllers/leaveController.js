@@ -435,9 +435,9 @@ const applyLeaveApplication = async (req, res) => {
         leaveEndDate = leaveEndDate.trim();
 
         let leaveReason = body?.reason;
-        if (!(checkType(leaveReason, "string") && leaveReason.trim() && leaveReason.trim().length <= 100)){
+        if (!(checkType(leaveReason, "string") && leaveReason.trim() && leaveReason.trim().length <= 250)){
             return res.status(400).json({
-                message: "Leave reason is required and must not be more than 100 characters"
+                message: "Leave reason is required and must not be more than 250 characters"
             })
         }
         leaveReason = leaveReason.trim();

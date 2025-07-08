@@ -10,11 +10,15 @@ const {
   Payrolls, 
   Payroll_Components,
   Shifts,
-  Batches
+  Batches,
+  Employee_Events,
+  Sequelize
 } = require('../models');
 
 const bcrypt = require('bcryptjs');
 const { passwordGenerator } = require('../utils/passwordGenerator');
+const checkType = require('../helpers/checkType');
+const { Op, where } = require('sequelize');
 const getAllEmployees = async (req, res) => {
   try {
       const allEmployees = await Employees.findAll({
@@ -420,6 +424,586 @@ const getEmployeeShiftInfo = async (req, res) => {
   }
 }
 
+// const getAutocompleteEmployeeListByBatchAndBranch = async (req, res) => {
+//   try {
+//     const queryParams = req.query;
+//     if (!queryParams) {
+//       return res.status(400).json({ message: 'Invalid request' });
+//     }
+//     const batchId = parseInt(queryParams?.batch_id);
+//     if (!(!isNaN(batchId) && batchId > 0)) {
+//         return res.status(404).json({
+//             message: "Batch Not Found",
+//         })
+//     }
+//     let branchId = queryParams?.branch_id;
+//     if (!(branchId && checkType(branchId,"string") && branchId.trim())) {
+//       return res.status(400).json({ message: 'Branch ID is required' });
+//     }
+//     branchId = branchId.trim();
+
+//     let searchText = queryParams?.search;
+//     if (!(checkType(searchText, "string"))) {
+//       return res.status(400).json({ message: 'Search text must be a string' });
+//     }
+//     searchText = searchText.trim();
+
+//     const fullNameCondition = Sequelize.where(
+//       Sequelize.fn('concat', Sequelize.col('first_name'), ' ', Sequelize.col('last_name')),
+//       {
+//         [Op.like]: `${searchText}%`
+//       }
+//     );
+
+//     const employees = await Employees.findAll({
+//       where: {
+//           [Op.and]: [
+//           {
+//             [Op.or]: [
+//               fullNameCondition,
+//               { id: { [Op.like]: `${searchText}%` } },
+//             ]
+//           },
+//           { batch_id: batchId },
+//           { branch_id: branchId },
+//           { is_active: true }
+//         ]
+//       },
+//       attributes: ["id", "first_name", "last_name"],
+//     });
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Employees Retrieved Successfully",
+//       data: employees,
+//     })
+
+//   } catch (error){
+//     console.error(error);
+//     res.status(500).json({ message: 'Internal Server Error', error: error.message });
+//   }
+// }
+
+const getAutocompleteEmployeeListByBatchAndBranch = async (req, res) => {
+  try {
+    const queryParams = req.query;
+    if (!queryParams) {
+      return res.status(400).json({ message: 'Invalid request' });
+    }
+
+    let searchText = queryParams?.search;
+    if (!(checkType(searchText, "string"))) {
+      return res.status(400).json({ message: 'Search text must be a string' });
+    }
+    searchText = searchText.trim();
+
+    const fullNameCondition = Sequelize.where(
+      Sequelize.fn('concat', Sequelize.col('first_name'), ' ', Sequelize.col('last_name')),
+      {
+        [Op.like]: `${searchText}%`
+      }
+    );
+
+    const employees = await Employees.findAll({
+      where: {
+          [Op.and]: [
+          {
+            [Op.or]: [
+              fullNameCondition,
+              { id: { [Op.like]: `${searchText}%` } },
+            ]
+          },
+          { is_active: true }
+        ]
+      },
+      attributes: ["id", "first_name", "last_name"],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Employees Retrieved Successfully",
+      data: employees,
+    })
+
+  } catch (error){
+    console.error(error);
+    res.status(500).json({ message: 'Internal Server Error', error: error.message });
+  }
+}
+
+const changeBranch = async (req, res) => {
+  let transaction;
+  try{
+    const actionTakerId = req.user.id;
+    const employeeId = req.params.employee_id;
+    if (!employeeId) {
+      return res.status(400).json({ message: 'Employee ID is required' });
+    }
+    const body = req.body;
+    if (!body) {
+      return res.status(400).json({ message: 'Request body is required' });
+    }
+    let branchId = body.branch_id;
+    if (!(branchId && checkType(branchId,"string") && branchId.trim())) {
+      return res.status(400).json({ message: 'Branch ID is required' });
+    }
+    branchId = branchId.trim();
+
+    const branch = await Branches.findOne({
+      where: {
+        id: branchId
+      }
+    })
+    if (!branch) {
+      return res.status(404).json({ message: 'Branch not found' });
+    }
+
+    const employee = await Employees.findOne({
+      where: {
+        id: employeeId,
+        is_active: true
+      }
+    })
+    if (!employee) {
+      return res.status(404).json({ message: 'Active Employee not found' });
+    }
+
+    const OldBranchId = employee.branch_id;
+
+    if (OldBranchId === branchId) {
+      return res.status(400).json({ message: 'Employee is already in this branch' });
+    }
+
+    transaction = await sequelize.transaction();
+
+    await employee.update({
+      branch_id: branchId
+    }, { transaction: transaction });
+
+    await Employee_Events.create({
+      name: 'BRANCH CHANGE',
+      new_branch_id: branchId,
+      old_branch_id: OldBranchId,
+      action_by: actionTakerId,
+      employee_id: employeeId
+    }, { transaction: transaction });
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Branch changed successfully'
+    });
+  
+  } catch (error){
+    if (transaction) {
+      await transaction.rollback();
+    }
+    console.error(error);
+    res.status(500).json({
+      message: 'Internal Server Error',
+    })
+  }
+}
+
+const changeProcess = async (req, res) => {
+  let transaction;
+  try{
+    const actionTakerId = req.user.id;
+    const employeeId = req.params.employee_id;
+    if (!employeeId) {
+      return res.status(400).json({ message: 'Employee ID is required' });
+    }
+    const body = req.body;
+    if (!body) {
+      return res.status(400).json({ message: 'Request body is required' });
+    }
+    let processId = body.process_id;
+    if (!(processId && checkType(processId,"string") && processId.trim())) {
+      return res.status(400).json({ message: 'Process ID is required' });
+    }
+    processId = processId.trim();
+
+    let shiftId = parseInt(body.shift_id);
+    if (!(shiftId && !isNaN(shiftId,"string") && shiftId > 0)) {
+      return res.status(400).json({ message: 'Shift ID is required' });
+    }
+
+    let batchId = parseInt(body.batch_id);
+    if (!(batchId && !isNaN(batchId,"string") && batchId > 0)) {
+      return res.status(400).json({ message: 'Batch ID is required' });
+    }
+
+    const employee = await Employees.findOne({
+      where: {
+        id: employeeId,
+        is_active: true
+      }
+    })
+    if (!employee) {
+      return res.status(404).json({ message: 'Active Employee not found' });
+    }
+
+    const process = await Processes.findOne({
+      where: {
+        id: processId,
+        department_id: employee.department_id
+      },
+      include: [
+        {
+          model: Shifts,
+          where: {
+            id: shiftId
+          },
+          include: [
+            {
+              model: Batches,
+              where: {
+                id: batchId
+              },
+              required: true
+            }
+          ],
+          required: true
+        }
+      ]
+    })
+    if (!process) {
+      return res.status(404).json({ message: 'Process not found' });
+    }
+
+    const OldProcessId = employee.process_id;
+    const OldShiftId = employee.shift_id;
+    const OldBatchId = employee.batch_id;
+
+    if (OldProcessId === processId) {
+      return res.status(400).json({ message: 'Employee is already in this process' });
+    }
+
+    transaction = await sequelize.transaction();
+
+    await employee.update({
+      process_id: processId,
+      shift_id: shiftId,
+      batch_id: batchId
+    }, { transaction: transaction });
+
+    await Employee_Events.create({
+      name: 'PROCESS CHANGE',
+      old_process_id: OldProcessId,
+      new_process_id: processId,
+      old_shift_id: OldShiftId,
+      new_shift_id: shiftId,
+      old_batch_id: OldBatchId,
+      new_batch_id: batchId,
+      action_by: actionTakerId,
+      employee_id: employeeId
+    }, { transaction: transaction });
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Process changed successfully'
+    });
+  
+  } catch (error){
+    if (transaction) {
+      await transaction.rollback();
+    }
+    console.error(error);
+    res.status(500).json({
+      message: 'Internal Server Error',
+    })
+  }
+}
+
+const changeDesignation = async (req, res) => {
+  let transaction;
+  try{
+    const actionTakerId = req.user.id;
+    const employeeId = req.params.employee_id;
+    if (!employeeId) {
+      return res.status(400).json({ message: 'Employee ID is required' });
+    }
+    const body = req.body;
+    if (!body) {
+      return res.status(400).json({ message: 'Request body is required' });
+    }
+    let designationId = body.designationId;
+    if (!(designationId && checkType(designationId,"string") && designationId.trim())) {
+      return res.status(400).json({ message: 'Designation ID is required' });
+    }
+    designationId = designationId.trim();
+
+    const employee = await Employees.findOne({
+      where: {
+        id: employeeId,
+        is_active: true
+      }
+    })
+    if (!employee) {
+      return res.status(404).json({ message: 'Active Employee not found' });
+    }
+
+    const designation = await Designations.findOne({
+      where: {
+        id: designationId,
+        department_id: employee.department_id
+      }
+    })
+    if (!designation) {
+      return res.status(404).json({ message: 'Process not found' });
+    }
+
+    const OldDesignationId = employee.process_id;
+
+    if (OldDesignationId === designationId) {
+      return res.status(400).json({ message: 'Employee is already in this designation' });
+    }
+
+    transaction = await sequelize.transaction();
+
+    await employee.update({
+      designation_id: designationId
+    }, { transaction: transaction });
+
+    await Employee_Events.create({
+      name: 'DESIGNATION CHANGE',
+      old_designation_id: OldDesignationId,
+      new_designation_id: designationId,
+      action_by: actionTakerId,
+      employee_id: employeeId
+    }, { transaction: transaction });
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Designation changed successfully'
+    });
+  
+  } catch (error){
+    if (transaction) {
+      await transaction.rollback();
+    }
+    console.error(error);
+    res.status(500).json({
+      message: 'Internal Server Error',
+    })
+  }
+}
+
+const changeDepartment = async (req, res) => {
+  let transaction;
+  try{
+    const actionTakerId = req.user.id;
+    const employeeId = req.params.employee_id;
+    if (!employeeId) {
+      return res.status(400).json({ message: 'Employee ID is required' });
+    }
+    const body = req.body;
+    if (!body) {
+      return res.status(400).json({ message: 'Request body is required' });
+    }
+
+    let departmentId = body.department_id;
+    if (!(departmentId && checkType(departmentId,"string") && departmentId.trim())) {
+      return res.status(400).json({ message: 'Department ID is required' });
+    }
+    departmentId = departmentId.trim();
+
+    let designationId = body.designation_id;
+    if (!(designationId && checkType(designationId,"string") && designationId.trim())) {
+      return res.status(400).json({ message: 'Designation ID is required' });
+    }
+    designationId = designationId.trim();
+
+    let processId = body.process_id;
+    if (!(processId && checkType(processId,"string") && processId.trim())) {
+      return res.status(400).json({ message: 'Process ID is required' });
+    }
+    processId = processId.trim();
+
+    let shiftId = parseInt(body.shift_id);
+    if (!(shiftId && !isNaN(shiftId,"string") && shiftId > 0)) {
+      return res.status(400).json({ message: 'Shift ID is required' });
+    }
+
+    let batchId = parseInt(body.batch_id);
+    if (!(batchId && !isNaN(batchId,"string") && batchId > 0)) {
+      return res.status(400).json({ message: 'Batch ID is required' });
+    }
+
+    const employee = await Employees.findOne({
+      where: {
+        id: employeeId,
+        is_active: true
+      }
+    })
+    if (!employee) {
+      return res.status(404).json({ message: 'Active Employee not found' });
+    }
+
+    const department = await Departments.findOne({
+      where: {
+        id: departmentId,
+      },
+      include: [
+        {
+          model: Designations,
+          where: {
+            id: designationId
+          },
+          required: true
+        },
+        {
+          model: Processes,
+          where: {
+            id: processId
+          },
+          include: [
+            {
+              model: Shifts,
+              where: {
+                id: shiftId
+              },
+              include: [
+                {
+                  model: Batches,
+                  where: {
+                    id: batchId
+                  },
+                  required: true
+                }
+              ],
+              required: true
+            }
+          ],
+          required: true
+        }
+      ]
+    })
+    if (!department) {
+      return res.status(404).json({ message: 'Department not found' });
+    }
+
+    const OldDepartmentId = employee.department_id;
+    const OldDesignationId = employee.designation_id;
+    const OldProcessId = employee.process_id;
+    const OldShiftId = employee.shift_id;
+    const OldBatchId = employee.batch_id;
+
+    if (OldDepartmentId === departmentId) {
+      return res.status(400).json({ message: 'Employee is already in this department' });
+    }
+
+    transaction = await sequelize.transaction();
+
+    await employee.update({
+      department_id: departmentId,
+      designation_id: designationId,
+      process_id: processId,
+      shift_id: shiftId,
+      batch_id: batchId
+    }, { transaction: transaction });
+
+    await Employee_Events.create({
+      name: 'DEPARTMENT CHANGE',
+      old_department_id: OldDepartmentId,
+      new_department_id: departmentId,
+      old_designation_id: OldDesignationId,
+      new_designation_id: designationId,
+      old_process_id: OldProcessId,
+      new_process_id: processId,
+      old_shift_id: OldShiftId,
+      new_shift_id: shiftId,
+      old_batch_id: OldBatchId,
+      new_batch_id: batchId,
+      action_by: actionTakerId,
+      employee_id: employeeId
+    }, { transaction: transaction });
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Department changed successfully'
+    });
+  
+  } catch (error){
+    if (transaction) {
+      await transaction.rollback();
+    }
+    console.error(error);
+    res.status(500).json({
+      message: 'Internal Server Error',
+    })
+  }
+}
+
+const getEmployeeCurrentPositionAndShift = async (req, res) => {
+  try{
+    const employeeId = req.params.employeeId;
+    if (!employeeId) {
+      return res.status(400).json({ message: 'Employee ID is required' });
+    }
+    const employee = await Employees.findOne({
+      where: {
+        id: employeeId,
+        is_active: true
+      }
+    })
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+    const formattedData = {
+      branch_id: employee.branch_id,
+      department_id: employee.department_id,
+      designation_id: employee.designation_id,
+      process_id: employee.process_id,
+      shift_id: employee.shift_id,
+      batch_id: employee.batch_id
+    }
+    return res.status(200).json({
+      success: true,
+      data: formattedData
+    })
+  } catch (error){
+    if (transaction) {
+      await transaction.rollback();
+    }
+    console.error(error);
+    res.status(500).json({
+      message: 'Internal Server Error',
+    })
+  }
+}
+
+const getBasicProfile = async (req, res) => {
+  try{
+    const employeeId = req.user.id;
+    const basicProfile = await Employees.findOne({
+      where: {
+        id: employeeId
+      },
+      attributes: ['id', 'first_name', 'last_name', 'email', 'mobile', 'photo_doc']
+    })
+
+    console.log(basicProfile)
+
+    return res.status(200).json({
+      success: true,
+      message: "Basic profile fetched successfully",
+      data: basicProfile
+    })
+  } catch(err){
+    console.error(err)
+    return res.status(500).json({
+      message: "Internal Server Error"
+    })
+  }
+}
 
 module.exports = {
     getAllEmployees,
@@ -430,5 +1014,12 @@ module.exports = {
     getEmployeePermissions,
     assignRolesToEmployee,
     assignShiftBatchToEmployee,
-    getEmployeeShiftInfo
+    getEmployeeShiftInfo,
+    getAutocompleteEmployeeListByBatchAndBranch,
+    changeBranch,
+    changeDepartment,
+    changeDesignation,
+    changeProcess,
+    getEmployeeCurrentPositionAndShift,
+    getBasicProfile
 }

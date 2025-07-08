@@ -697,6 +697,88 @@ const getAllAttendanceRecords = async (req, res) => {
     }
 }
 
+const getEmployeeAttendanceRecords = async (req, res) => {
+    try {
+        const employeeId = req.user.id;
+        const attendanceRecords = await Attendances.findAll({
+            where: {
+                id: employeeId
+            },
+            include: [
+                {
+                    model: Employees,
+                    attributes: ['id', 'first_name', 'last_name'],
+                },
+                {
+                    model: Branches,
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: Departments,
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: Processes,
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: Shifts,
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: Batches,
+                    attributes: ['id', 'name']
+                }
+            ]
+        });
+
+        const formattedAttendances = attendanceRecords.map((attendance) => ({
+            id: attendance.id,
+            employee_id: attendance?.employee_id,
+            employee_first_name: attendance?.Employee?.first_name,
+            employee_last_name: attendance?.Employee?.last_name,
+            branch_id: attendance?.Branch?.id,
+            branch_name: attendance?.Branch?.name,
+            department_id: attendance?.Department?.id,
+            department_name: attendance?.Department?.name,
+            process_id: attendance?.Process?.id,
+            process_name: attendance?.Process?.name,
+            shift_id: attendance?.Shift?.id,
+            shift_name: attendance?.Shift?.name,
+            batch_id: attendance?.Batch?.id,
+            batch_name: attendance?.Batch?.name,
+            alloted_work_time: attendance?.alloted_work_time,
+            alloted_official_break_time: attendance?.alloted_official_break_time,
+            alloted_personal_break_time: attendance?.alloted_personal_break_time,
+            total_checked_in_time: attendance?.total_checked_in_time,
+            work_time: attendance?.work_time,
+            official_break_time: attendance?.official_break_time,
+            personal_break_time: attendance?.personal_break_time,
+            total_break_time: attendance?.total_break_time,
+            is_working: attendance?.is_working,
+            on_break: attendance?.on_break,
+            checked_out: attendance?.checked_out,
+            is_present: attendance?.is_present,
+            is_halftime: attendance?.is_halftime,
+            is_absent: attendance?.is_absent,
+            checked_in_at: attendance?.created_at_formatted_ist,
+        }))
+
+        console.log(formattedAttendances);
+
+        res.status(200).json({
+            message: 'Attendance records retrieved successfully',
+            data: formattedAttendances,
+            success: true
+        });
+    } catch (error){
+        console.error(error);
+        res.status(500).json({
+            message: 'Something Went Wrong',
+        })
+    }
+}
+
 const employeeAttendanceStatus = async (req, res) => {
     try {
         const employeeId = req?.user?.id;
@@ -848,5 +930,6 @@ module.exports = {
     checkOut,
     employeeAttendanceStatus,
     startOfficialBreak,
-    endOfficialBreak
+    endOfficialBreak,
+    getEmployeeAttendanceRecords
 }

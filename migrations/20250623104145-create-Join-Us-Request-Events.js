@@ -18,8 +18,11 @@ module.exports = {
           'PAYROLL GENERATED',
           'PAYROLL REVISED',
           'TRAINING STARTED',
+          'TRAINING REVISED',
           'REATTEMPT REQUESTED',
-          'ONBOARDED'
+          'ONBOARDED',
+          'ONBOARDING REVISED',
+          'JOINED'
         ),
         allowNull: false,
         defaultValue: 'CREATED'
@@ -38,11 +41,13 @@ module.exports = {
       },
       createdAt: {
         type: Sequelize.DATE,
-        allowNull: false
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
       },
       updatedAt: {
         type: Sequelize.DATE,
-        allowNull: false
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
       }
     });
 

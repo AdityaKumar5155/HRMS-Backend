@@ -43,6 +43,7 @@ module.exports = {  up: async (queryInterface, Sequelize) => {
         blood_group: 'B+',
         mothers_name: 'Priya Parekh',
         fathers_name: 'Rajesh Parekh',
+        parents_guardian_mobile: '9876543210',
         age: 33,
         gender: 'Male',
         qualification: 'Post Graduation',

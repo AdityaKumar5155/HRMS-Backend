@@ -31,7 +31,7 @@ module.exports = {
         allowNull: false
       },
       status: {
-        type: Sequelize.ENUM('PENDING', 'CANCELLED', 'RECEIVED', 'REVOKED', 'ONBOARDED'),
+        type: Sequelize.ENUM('PENDING', 'CANCELLED', 'RECEIVED', 'REVOKED', 'ONBOARDED', 'JOINED'),
         allowNull: false,
         defaultValue: 'PENDING'
       },

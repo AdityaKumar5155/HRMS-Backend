@@ -11,17 +11,23 @@ module.exports = {
         autoIncrement: true,
         allowNull: false
       },
-      event_type: { // previously 'name'
-        type: Sequelize.STRING,
+      name: {
+        type: Sequelize.ENUM([
+          'JOINED',
+          'PROBATION STARTED',
+          'PROBATION ENDED',
+          'DEPARTMENT CHANGE',
+          'DESIGNATION CHANGE',
+          'PROCESS CHANGE',
+          'BRANCH CHANGE',
+          'EMPLOYEE SCHEDULING',
+          'PAYROLL UPDATE',
+          'TERMINATED',
+          'RESIGNED',
+          'LEFT COMPANY',
+          'REJOINED'
+        ]),
         allowNull: false
-      },
-      old_ctc: {
-        type: Sequelize.DECIMAL(10, 2),
-        allowNull: true
-      },
-      new_ctc: {
-        type: Sequelize.DECIMAL(10, 2),
-        allowNull: true
       },
       employee_id: {
         type: Sequelize.STRING,
@@ -59,9 +65,33 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: true
       },
-      effective_from: {
-        type: Sequelize.DATEONLY,
+      old_shift_id: {
+        type: Sequelize.INTEGER,
         allowNull: true
+      },
+      new_shift_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      old_batch_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      new_batch_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      old_payroll_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      new_payroll_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      action_by: {
+        type: Sequelize.STRING,
+        allowNull: false
       },
       createdAt: {
         type: Sequelize.DATE,
@@ -88,6 +118,18 @@ module.exports = {
       onDelete: 'CASCADE'
     });
 
+    await queryInterface.addConstraint('Employee_Events', {
+      fields: ['action_by'],
+      type: 'foreign key',
+      name: 'fk_employee_events_action_by',
+      references: {
+        table: 'Employees',
+        field: 'id'
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE'
+    });
+
     const fkFields = [
       ['old_branch_id', 'Branches'],
       ['new_branch_id', 'Branches'],
@@ -96,7 +138,13 @@ module.exports = {
       ['old_designation_id', 'Designations'],
       ['new_designation_id', 'Designations'],
       ['old_process_id', 'Processes'],
-      ['new_process_id', 'Processes']
+      ['new_process_id', 'Processes'],
+      ['old_payroll_id', 'Payrolls'],
+      ['new_payroll_id', 'Payrolls'],
+      ['new_batch_id', 'Batches'],
+      ['old_batch_id', 'Batches'],
+      ['new_shift_id', 'Shifts'],
+      ['old_shift_id', 'Shifts'],
     ];
 
     for (const [field, table] of fkFields) {
@@ -115,7 +163,7 @@ module.exports = {
 
     // Step 3: Add indexes
     await queryInterface.addIndex('Employee_Events', ['employee_id']);
-    await queryInterface.addIndex('Employee_Events', ['event_type']);
+    await queryInterface.addIndex('Employee_Events', ['name']);
     await queryInterface.addIndex('Employee_Events', ['createdAt']);
   },
 
