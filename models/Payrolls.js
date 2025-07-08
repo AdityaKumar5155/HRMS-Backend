@@ -23,8 +23,12 @@ module.exports = (sequelize, DataTypes) => {
       },
       email: {
         type: DataTypes.STRING(150),
+        allowNull: false
+      },
+      is_active: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true,
         allowNull: false,
-        unique: true,
       },
       createdAt: {
         type: DataTypes.DATE,

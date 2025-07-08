@@ -57,6 +57,45 @@ module.exports = (sequelize, DataTypes) => {  class Employees extends Model {
       type: DataTypes.STRING,
       allowNull: false
     },
+    guardian_name: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    guardian_relation: {
+      type: DataTypes.ENUM(
+        "Brother",
+        "Sister",
+        "Son",
+        "Daughter",
+        "Grandfather",
+        "Grandmother",
+        "Uncle",
+        "Aunt",
+        "Cousin",
+        "Nephew",
+        "Niece",
+        "Father-in-law",
+        "Mother-in-law",
+        "Brother-in-law",
+        "Sister-in-law",
+        "Son-in-law",
+        "Daughter-in-law",
+        "Spouse",
+        "Husband",
+        "Wife",
+        "Stepfather",
+        "Stepmother",
+        "Stepbrother",
+        "Stepsister",
+        "Guardian",
+        "Other"
+      ),
+      allowNull: true
+    },
+    parents_guardian_mobile: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
     age: {
       type: DataTypes.INTEGER,
       allowNull: false
@@ -237,6 +276,21 @@ module.exports = (sequelize, DataTypes) => {  class Employees extends Model {
     timestamps: true,
     modelName: 'Employees',
   });
+
+  Employees.buildSearchCondition = (searchText) => {
+    const { Op, fn, col, where } = sequelize.Sequelize;
+
+    if (!searchText) return {};
+
+    return isNaN(searchText)
+      ? where(
+          fn('concat', col('first_name'), ' ', col('last_name')),
+          {
+            [Op.like]: `%${searchText}%`
+          }
+        )
+      : { id: searchText };
+  };
 
   // Auto-generate `Department_id` before creation
   Employees.beforeCreate(async (employee, options) => {

@@ -1,6 +1,6 @@
 const hrEmail = require('../../utils/hrEmail');
 
-const generateSalaryEmailHTML = (employeeName, components = []) => {
+const generateSalaryEmailHTML = (employeeName, components = [], revisionReason = "") => {
   const byCategory = {
     GROSS: [],
     "EMPLOYEE DEDUCTIONS": [],
@@ -49,6 +49,11 @@ const generateSalaryEmailHTML = (employeeName, components = []) => {
   <div style="font-family: Arial, sans-serif; max-width: 700px; margin: auto; border: 1px solid #ddd; padding: 20px;">
     <h2 style="text-align: center; color: #333;">Salary Structure</h2>
     <p><strong>Name:</strong> ${employeeName}</p>
+    ${
+      revisionReason
+        ? `<p style="margin: 10px 0; padding: 10px; background: #fff8e1; border-left: 4px solid #ffa000;"><strong>Reason for Revision:</strong> ${revisionReason}</p>`
+        : ""
+    }
 
     <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
       <thead>
@@ -78,19 +83,20 @@ const generateSalaryEmailHTML = (employeeName, components = []) => {
     <p style="margin-top: 20px; font-size: 12px; color: #777;">This is a system-generated salary structure.</p>
   </div>
   `;
-}
+};
 
-const mailOptions = (recipientEmail, employeeName, components) => ({
+
+const mailOptions = (recipientEmail, employeeName, components, revisionReason) => ({
     from: process.env.HR_EMAIL,
     to: recipientEmail,
     subject: 'Your Salary Structure',
-    html: generateSalaryEmailHTML(employeeName, components)
+    html: generateSalaryEmailHTML(employeeName, components, revisionReason)
 })
 
-const payrollGeneratedMailTemplate = async (recipientEmail, employeeName, components) => {
+const payrollGeneratedMailTemplate = async (recipientEmail, employeeName, components, revisionReason) => {
     try{
         console.log(components)
-        await hrEmail.sendMail(mailOptions(recipientEmail, employeeName, components));
+        await hrEmail.sendMail(mailOptions(recipientEmail, employeeName, components, revisionReason));
     } catch (error) {
         console.error('Error sending payroll structure email:', error);
         throw new Error('Error sending payroll structure email');

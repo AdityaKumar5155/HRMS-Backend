@@ -15,6 +15,7 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.Processes, { foreignKey : 'process_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
       this.hasMany(models.Batches, { foreignKey : 'shift_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
       this.hasMany(models.Attendances, { foreignKey : 'shift_id', onDelete : 'CASCADE', onUpdate: 'CASCADE' })
+      this.hasMany(models.Employee_Trainings, { foreignKey: 'shift_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
   Shifts.init({

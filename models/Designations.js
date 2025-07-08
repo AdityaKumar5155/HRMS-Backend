@@ -6,6 +6,7 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       this.belongsTo(models.Departments, { foreignKey: 'department_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
       this.hasMany(models.Employees, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
+      this.hasMany(models.Employee_Trainings, { foreignKey: 'designation_id', onDelete: 'CASCADE', onUpdate: 'CASCADE' });
     }
   }
 

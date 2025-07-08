@@ -1,12 +1,19 @@
-const isNotPastDate = (dateStr) => {
+const isNotPastISTDate = (dateStr) => {
+  if (!dateStr) return false;
+
   const inputDate = new Date(dateStr);
-  const today = new Date();
+  if (isNaN(inputDate)) return false; // Invalid date
 
-  // Normalize both dates to remove time components
+  // Get current IST date
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  const istNow = new Date(utc + 5.5 * 60 * 60 * 1000);
+
+  // Normalize both to midnight
   inputDate.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
+  istNow.setHours(0, 0, 0, 0);
 
-  return inputDate >= today;
+  return inputDate >= istNow;
 };
 
-module.exports = isNotPastDate;
+module.exports = isNotPastISTDate;

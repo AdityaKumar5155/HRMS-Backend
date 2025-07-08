@@ -38,14 +38,7 @@ module.exports = (sequelize, DataTypes) => {
       },
       payroll_value: {
         type: DataTypes.FLOAT,
-        allowNull: false,
-        comment: 'Final value of the component (manual or computed)',
-      },
-      order: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0,
-        comment: 'Ordering within the category',
+        allowNull: false
       }
     },
     {

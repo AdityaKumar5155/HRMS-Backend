@@ -17,6 +17,24 @@ module.exports = (sequelize, DataTypes) => {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       });
+      this.hasMany(models.Employee_Trainings, {
+        foreignKey: 'join_us_request_id',
+        as: 'Trainings',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      });
+      this.hasMany(models.Employee_Onboardings, {
+        foreignKey: 'join_us_request_id',
+        as: 'Onboardings',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.hasMany(models.Join_Us_Payroll_Structures, {
+        foreignKey: 'join_us_request_id',
+        as: 'Payroll_Structures',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
     }
   }
 
@@ -47,7 +65,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false
     },
     status: {
-        type: DataTypes.ENUM('PENDING', 'CANCELLED', 'RECEIVED', 'REVOKED', 'PAYROLL GENERATED', 'PAYROLL REVISED', 'TRAINING STARTED', 'ONBOARDED'),
+        type: DataTypes.ENUM('PENDING', 'CANCELLED', 'RECEIVED', 'REVOKED', 'PAYROLL GENERATED', 'PAYROLL REVISED', 'TRAINING STARTED', 'ONBOARDED', 'JOINED'),
         allowNull: false,
         defaultValue: 'PENDING'
     },

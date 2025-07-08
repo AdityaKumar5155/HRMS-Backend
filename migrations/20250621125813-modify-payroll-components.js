@@ -8,14 +8,21 @@ module.exports = {
       // 1. Add new columns
       await queryInterface.addColumn('Payroll_Components', 'component_policy_id', {
         type: Sequelize.INTEGER,
-        allowNull: false,
+        allowNull: false
+      }, { transaction });
+
+      await queryInterface.addConstraint('Payroll_Components', {
+        fields: ['component_policy_id'],
+        type: 'foreign key',
+        name: 'fk_component_policy_id',
         references: {
-          model: 'Payroll_Component_Policies',
-          key: 'id',
+          table: 'Payroll_Component_Policies',
+          field: 'id',
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
-      }, { transaction });
+        transaction
+      });
 
       await queryInterface.addColumn('Payroll_Components', 'order', {
         type: Sequelize.INTEGER,

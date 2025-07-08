@@ -39,7 +39,20 @@ module.exports = (sequelize, DataTypes) => {
       autoIncrement: true
     },
     name: {
-      type: DataTypes.ENUM('CREATED', 'CANCELLED', 'RECEIVED', 'REATTEMPT REQUESTED', 'REVOKED', 'PAYROLL GENERATED', 'PAYROLL REVISED', 'TRAINING STARTED', 'ONBOARDED'),
+      type: DataTypes.ENUM(
+        'CREATED',
+          'CANCELLED',
+          'RECEIVED',
+          'REVOKED',
+          'PAYROLL GENERATED',
+          'PAYROLL REVISED',
+          'TRAINING STARTED',
+          'TRAINING REVISED',
+          'REATTEMPT REQUESTED',
+          'ONBOARDED',
+          'ONBOARDING REVISED',
+          'JOINED'
+      ),
       allowNull: false,
       defaultValue: 'CREATED'
     },

@@ -45,8 +45,8 @@ app.use('/onboarding', onboardingRoutes);
 
 sequelize.authenticate();
 
-// app.listen(3000,()=>{
-//     console.log('Server is running on port 3000');
-// });
+app.listen(3000,()=>{
+    console.log('Server is running on port 3000');
+});
 
-exports.handler = serverless(app);
+// exports.handler = serverless(app);

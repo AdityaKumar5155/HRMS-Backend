@@ -52,6 +52,45 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: false
     },
+        guardian_name: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    guardian_relation: {
+      type: DataTypes.ENUM(
+        "Brother",
+        "Sister",
+        "Son",
+        "Daughter",
+        "Grandfather",
+        "Grandmother",
+        "Uncle",
+        "Aunt",
+        "Cousin",
+        "Nephew",
+        "Niece",
+        "Father-in-law",
+        "Mother-in-law",
+        "Brother-in-law",
+        "Sister-in-law",
+        "Son-in-law",
+        "Daughter-in-law",
+        "Spouse",
+        "Husband",
+        "Wife",
+        "Stepfather",
+        "Stepmother",
+        "Stepbrother",
+        "Stepsister",
+        "Guardian",
+        "Other"
+      ),
+      allowNull: true
+    },
+    parents_guardian_mobile: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
     age: {
         type: DataTypes.INTEGER,
         allowNull: false
