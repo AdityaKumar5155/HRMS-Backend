@@ -987,6 +987,16 @@ const getBasicProfile = async (req, res) => {
       where: {
         id: employeeId
       },
+      include: [
+        {
+          model: Departments,
+          attributes: ['id', 'name'],
+        },
+        {
+          model: Designations,
+          attributes: ['id', 'name'],
+        }
+      ],
       attributes: ['id', 'first_name', 'last_name', 'email', 'mobile', 'photo_doc']
     })
 
@@ -1005,6 +1015,33 @@ const getBasicProfile = async (req, res) => {
   }
 }
 
+// Get full profile of current user (with all associations and documents)
+const getFullProfile = async (req, res) => {
+  const { id } = req.user;
+  try {
+    const employee = await Employees.findByPk(id, {
+      attributes: { exclude: ['password'] },
+      include: [
+        { model: Departments, attributes: ['id', 'name'] },
+        { model: Designations, attributes: ['id', 'name'] },
+        { model: Branches, attributes: ['id', 'name'] },
+        { model: Processes, attributes: ['id', 'name'] },
+        { model: Payrolls, attributes: { exclude: ['createdAt', 'updatedAt'] } },
+        { model: Shifts, attributes: ['id', 'name'] },
+        { model: Batches, attributes: ['id', 'name'] },
+        { model: Roles, attributes: ['id', 'name'], through: { attributes: [] } },
+        // Add more associations if needed (events, leaves, etc.)
+      ],
+    });
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found', success: false });
+    }
+    res.json({ data: employee, success: true });
+  } catch (err) {
+    res.status(500).json({ message: 'Error fetching full profile', error: err.message });
+  }
+};
+
 module.exports = {
     getAllEmployees,
     updateEmployee,
@@ -1021,5 +1058,6 @@ module.exports = {
     changeDesignation,
     changeProcess,
     getEmployeeCurrentPositionAndShift,
-    getBasicProfile
+    getBasicProfile,
+    getFullProfile
 }

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getAllEmployees, updateEmployee, getProfile, createEmployee, getEmployee, getEmployeePermissions, assignShiftBatchToEmployee, getEmployeeShiftInfo, getAutocompleteEmployeeListByBatchAndBranch, changeBranch, changeDesignation, changeProcess, changeDepartment, getEmployeeCurrentPositionAndShift, getBasicProfile } = require('../controllers/employeeController');
+const { getAllEmployees, updateEmployee, getProfile, createEmployee, getEmployee, getEmployeePermissions, assignShiftBatchToEmployee, getEmployeeShiftInfo, getAutocompleteEmployeeListByBatchAndBranch, changeBranch, changeDesignation, changeProcess, changeDepartment, getEmployeeCurrentPositionAndShift, getBasicProfile, getFullProfile } = require('../controllers/employeeController');
 const { authMiddleware } = require('../middlewares/authMiddleware');
 const { checkPermission } = require('../middlewares/checkPermission');
 const { PERMISSIONS } = require('../constants');
@@ -14,6 +14,7 @@ router.post('/assign-shift/:employeeId', authMiddleware, checkPermission(PERMISS
 router.get('/shift-info/:employeeId', authMiddleware, checkPermission(PERMISSIONS.AUDIT_JOINUS), getEmployeeShiftInfo);
 router.get('/autocomplete/branch-batch', authMiddleware, checkPermission(PERMISSIONS.MANAGE_JOINUS), getAutocompleteEmployeeListByBatchAndBranch);
 router.get('/basic-profile', authMiddleware, getBasicProfile);
+router.get('/full-profile', authMiddleware, getFullProfile)
 router.get('/:employeeId', authMiddleware, checkPermission(PERMISSIONS.AUDIT_JOINUS), getEmployee);
 router.post('/change-branch/:employee_id', authMiddleware, checkPermission(PERMISSIONS.MANAGE_JOINUS), changeBranch);
 router.post('/change-designation/:employee_id', authMiddleware, checkPermission(PERMISSIONS.MANAGE_JOINUS), changeDesignation);

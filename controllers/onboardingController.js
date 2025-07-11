@@ -71,8 +71,35 @@ const createJoinUsRequest = async (req, res) => {
         }
         mobile = mobile.trim();
 
+        let interviewer_id = body?.interviewer_id;
+        if (!(interviewer_id && checkType(interviewer_id,'string') && interviewer_id.trim())){
+            return res.status(400).json({ message: 'Invalid interviewer' });
+        }
+        interviewer_id = interviewer_id.trim();
+
+        let approver_id = body?.approver_id;
+        if (!(approver_id && checkType(approver_id,'string') && approver_id.trim())){
+            return res.status(400).json({ message: 'Invalid approver'});
+        }
+        approver_id = approver_id.trim();
+
+        let referral_type = body?.referral_type;
+        if (!(checkType(referral_type, 'string'))){
+            return res.status(400).json({ message: 'Invalid referral type' });
+        }
+        referral_type = referral_type.trim();
+
+        let referrer = body?.referrer;
+        if (!(checkType(referrer, 'string'))){
+            return res.status(400).json({ message: 'Invalid referrer' });
+        }
+        referrer = referrer.trim();
+
+        if ((referral_type && !referrer) || (!referral_type && referrer)){
+            return res.status(400).json({ message: 'Referral type and referrer both should be present'})
+        }
+
         const password = passwordGenerator(25);
-        console.log("password: ", password);
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const existingRequest = await Join_Us_Requests.findOne({
@@ -93,6 +120,10 @@ const createJoinUsRequest = async (req, res) => {
             email: email,
             mobile: mobile,
             password: hashedPassword,
+            interviewer_id: interviewer_id,
+            approver_id: approver_id,
+            referral_type: referral_type,
+            referrer: referrer,
             description: 'Request Created',
             status: 'PENDING',
             action_at: new Date(),

@@ -91,13 +91,13 @@ module.exports = {
   },
 
   down: async (queryInterface, Sequelize) => {
-    // Remove indexes first
-    await queryInterface.removeIndex('Resignation_Applications', 'idx_resignation_employee_id');
-    await queryInterface.removeIndex('Resignation_Applications', 'idx_resignation_action_by');
 
     // Remove constraints
     await queryInterface.removeConstraint('Resignation_Applications', 'fk_resignation_employee');
     await queryInterface.removeConstraint('Resignation_Applications', 'fk_resignation_approver');
+
+    await queryInterface.removeIndex('Resignation_Applications', 'idx_resignation_employee_id');
+    await queryInterface.removeIndex('Resignation_Applications', 'idx_resignation_action_by');
 
     // Drop table
     await queryInterface.dropTable('Resignation_Applications');
