@@ -802,7 +802,8 @@ const employeeAttendanceStatus = async (req, res) => {
                     ]
                 },
                 {
-                    model: Shifts
+                    model: Shifts,
+                    required: true
                 }
             ],
             order: [
@@ -813,8 +814,9 @@ const employeeAttendanceStatus = async (req, res) => {
         // console.log(employee)
 
         if (!employee?.id){
-            return res.status(404).json({
-                message: 'Employee not found',
+            return res.status(200).json({
+                success: true,
+                message: 'No Shift Allocated',
             })
         }
 

@@ -138,6 +138,20 @@ const deleteRole = async (req, res) => {
     return res.status(500).json({ message: 'An error occurred while deleting the role' });
   }
 }
+const assignRoleToEmployee = async (req, res) => {
+  let transaction;
+  try{
+    const employeeId = req.params.employee_id;
+    if (!employeeId){
+      
+    }
+    const body = req.body;
+  } catch (error) {
+    if (transaction){
+      await transaction.commit();
+    }
+  }
+}
 
 module.exports = {
     createRole,

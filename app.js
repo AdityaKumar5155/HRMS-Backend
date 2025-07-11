@@ -24,6 +24,8 @@ const attendanceRoutes = require('./routes/attendanceRoutes')
 const payrollRoutes = require('./routes/payrollRoutes')
 const leaveRoutes = require('./routes/leaveRoutes')
 const onboardingRoutes = require('./routes/onboardingRoutes')
+const profileRoutes = require('./routes/profileRoutes')
+const submissionRoutes = require('./routes/submissionRoutes')
 
 // Routes
 app.use('/auth', authRoutes);
@@ -42,11 +44,13 @@ app.use('/permissions', permissionRoutes);
 app.use('/s3', s3Routes)
 app.use('/shifts', shiftRoutes);
 app.use('/onboarding', onboardingRoutes);
+app.use('/profile', profileRoutes)
+app.use('/submissions', submissionRoutes)
 
 sequelize.authenticate();
 
-// app.listen(3000,()=>{
-//     console.log('Server is running on port 3000');
-// });
+app.listen(3000,()=>{
+    console.log('Server is running on port 3000');
+});
 
-exports.handler = serverless(app);
+// exports.handler = serverless(app);

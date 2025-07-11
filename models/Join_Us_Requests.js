@@ -35,6 +35,18 @@ module.exports = (sequelize, DataTypes) => {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       })
+      this.belongsTo(models.Employees, {
+        foreignKey: 'interviewer_id',
+        as: 'Interviewer',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
+      this.belongsTo(models.Employees,{
+        foreignKey: 'approver_id',
+        as: 'Approver',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      })
     }
   }
 
@@ -59,6 +71,14 @@ module.exports = (sequelize, DataTypes) => {
     mobile: {
         type: DataTypes.STRING,
         allowNull: false
+    },
+    referral_type: {
+      type: DataTypes.ENUM('EMPLOYEE', 'VENDOR'),
+      allowNull: true
+    },
+    referrer: {
+      type: DataTypes.STRING,
+      allowNull: true
     },
     password: {
         type: DataTypes.STRING,
