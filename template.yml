@@ -63,6 +63,13 @@ Resources:
           DB_USER: !Ref DbUser
           JWT_SECRET: !Ref JwtSecret
           S3_BUCKET_NAME_: !Ref S3BucketName
+          EMAIL_HOST: !Ref EmailHost
+          EMAIL_POST: !Ref EmailPort
+          EMAIL_SECURE: !Ref EmailSecure
+          EMAIL_USER: !Ref EmailUser
+          EMAIL_PASS: !Ref EmailPass
+          HR_EMAIL: !Ref HrEmail
+          HR_EMAIL_PASS: !Ref HrEmailPass
 
       Events:
         ProxyApi:
