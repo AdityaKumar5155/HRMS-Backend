@@ -6,13 +6,13 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       this.belongsTo(models.Payroll_Slips, {
         foreignKey: 'payroll_slip_id',
-        as: 'payroll_slip',
+        as: 'payrollSlip',
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       });
       this.belongsTo(models.Payroll_Component_Policies, {
         foreignKey: 'component_policy_id',
-        as: 'component_policy',
+        as: 'componentPolicy',
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       });
