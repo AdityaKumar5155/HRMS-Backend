@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
       });
       this.belongsTo(models.Employees, {
         foreignKey: 'generated_by',
-        as: 'generated_by',
+        as: 'generatedBy',
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       });
