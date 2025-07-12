@@ -59,4 +59,11 @@ jobs:
               DbPassword=${{ vars.DB_PASSWORD }} \
               DbUser=${{ vars.DB_USER }} \
               JwtSecret=${{ vars.JWT_SECRET }} \
-              S3BucketName=${{ vars.S3_BUCKET_NAME_ }}
+              S3BucketName=${{ vars.S3_BUCKET_NAME_ }} \
+              EmailHost=${{ vars.EMAIL_HOST }} \
+              EmailPort=${{ vars.EMAIL_PORT }} \
+              EmailUser=${{ vars.EMAIL_USER }} \
+              EmailPass=${{ vars.EMAIL_PASS }} \
+              EmailSecure=${{ vars.EMAIL_SECURE }} \
+              HrEmail=${{ vars.HR_EMAIL }} \
+              HrEmailPass=${{ vars.HR_EMAIL_PASS }}

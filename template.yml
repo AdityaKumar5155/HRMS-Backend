@@ -22,7 +22,20 @@ Parameters:
     Type: String
   S3BucketName:
     Type: String
-  
+  EmailHost:
+    Type: String
+  EmailPort:
+    Type: String
+  EmailUser:
+    Type: String
+  EmailPass:
+    Type: String
+  EmailSecure:
+    Type: String
+  HrEmail:
+    Type: String
+  HrEmailPass:
+    Type: String
   
 
 Resources:
