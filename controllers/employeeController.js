@@ -12,13 +12,17 @@ const {
   Shifts,
   Batches,
   Employee_Events,
+  Profile_Update_History,
+  Profile_Update_Components,
   Sequelize
 } = require('../models');
 
 const bcrypt = require('bcryptjs');
 const { passwordGenerator } = require('../utils/passwordGenerator');
 const checkType = require('../helpers/checkType');
-const { Op, where } = require('sequelize');
+const { Op } = require('sequelize');
+const updateEmployeeProfileByHRSchema = require('../schemas/profileUpdateSchemas/updateEmployeeProfileByHRSchema');
+const compareObjectUpdate = require('../helpers/compareObjectUpdate');
 const getAllEmployees = async (req, res) => {
   try {
       const allEmployees = await Employees.findAll({
@@ -129,6 +133,68 @@ const getAllEmployees = async (req, res) => {
       res.json({ data : employeeProfile, success: true });
     } catch (err) {
       res.status(500).json({ message: 'Error fetching employee', error: err.message });
+    }
+  }
+
+  const updateEmployeeProfile = async (req, res) => {
+    let transaction;
+    try{
+      const actionBy = req.user.id;
+      const { employeeId } = req?.params;
+      const result = updateEmployeeProfileByHRSchema.safeParse(req.body || {});
+      if (!result.success) {
+        const firstErrorMessage = result?.error?.errors?.[0]?.message || 'Validation failed';
+        return res.status(400).json({
+          message: firstErrorMessage,
+          errors: result?.error?.errors || []
+        });
+      }
+      const updatedData = result.data;
+
+      console.log(updatedData)
+
+      transaction = await sequelize.transaction();
+
+      const employee = await Employees.findByPk(employeeId, {transaction});
+      if (!employee) {
+        await transaction.rollback();
+        return res.status(404).json({ message: 'Employee not found', success: false });
+      }
+      const existingData = employee.get({plain: true});
+      const changes = compareObjectUpdate(existingData, updatedData);
+      if (Object.keys(changes).length === 0) {
+        await transaction.rollback();
+        return res.status(400).json({ message: 'No changes detected', success: false });
+      }
+
+      await employee.update(updatedData, { transaction });
+
+      const profileUpdateHistory = await Profile_Update_History.create({
+        employee_id: employeeId,
+        updated_by: actionBy
+      }, { transaction });
+
+      const profileUpdateHistoryId = profileUpdateHistory.id;
+
+      await Profile_Update_Components.bulkCreate(
+        Object.keys(changes).map((field) => ({
+          history_id: profileUpdateHistoryId,
+          name: field,
+          old_value: changes[field].old,
+          new_value: changes[field].new
+        })),
+        { transaction }
+      );
+
+      await transaction.commit();
+
+      res.json({ message: 'Employee profile updated successfully', success: true });
+    } catch (err) {
+      if (transaction) {
+        await transaction.rollback();
+      }
+      console.error('Error updating employee profile:', err);
+      res.status(500).json({ message: 'Error updating employee profile', error: err.message });
     }
   }
 
@@ -1059,5 +1125,6 @@ module.exports = {
     changeProcess,
     getEmployeeCurrentPositionAndShift,
     getBasicProfile,
-    getFullProfile
+    getFullProfile,
+    updateEmployeeProfile
 }

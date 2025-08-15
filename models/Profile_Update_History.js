@@ -44,6 +44,7 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     timestamps: true,
     modelName: 'Profile_Update_History',
+    tableName: 'Profile_Update_History',
     indexes: [
       {
         fields: ['employee_id'],
