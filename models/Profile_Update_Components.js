@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Profile_Update_Histories', // Use correct table name
+        model: 'Profile_Update_History', // Use correct table name
         key: 'id'
       },
       onDelete: 'CASCADE',
