@@ -26,6 +26,7 @@ const leaveRoutes = require('./routes/leaveRoutes')
 const onboardingRoutes = require('./routes/onboardingRoutes')
 const profileRoutes = require('./routes/profileRoutes')
 const submissionRoutes = require('./routes/submissionRoutes')
+const passwordRoutes = require('./routes/passwordRoutes');
 
 // Routes
 app.use('/auth', authRoutes);
@@ -36,6 +37,7 @@ app.use('/processes', processRoutes);
 app.use('/qualifications', qualificationRoutes);
 app.use('/branches', branchRoutes);
 app.use('/leaves', leaveRoutes);
+app.use('/password', passwordRoutes);
 app.use('/payrolls', payrollRoutes);
 app.use('/roles', rolesRoutes);
 app.use('/attendances', attendanceRoutes);

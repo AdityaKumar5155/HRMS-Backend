@@ -36,7 +36,16 @@ Parameters:
     Type: String
   HrEmailPass:
     Type: String
-  
+  RedisHost:
+    Type: String
+  RedisPort:
+    Type: String
+  RedisUsername:
+    Type: String
+  RedisPassword:
+    Type: String
+  RedisTLS:
+    Type: String
 
 Resources:
   ApiGateway:
@@ -70,6 +79,11 @@ Resources:
           EMAIL_PASS: !Ref EmailPass
           HR_EMAIL: !Ref HrEmail
           HR_EMAIL_PASS: !Ref HrEmailPass
+          REDIS_HOST: !Ref RedisHost
+          REDIS_PORT: !Ref RedisPort
+          REDIS_USERNAME: !Ref RedisUsername
+          REDIS_PASSWORD: !Ref RedisPassword
+          REDIS_TLS: !Ref RedisTLS
 
       Events:
         ProxyApi:
