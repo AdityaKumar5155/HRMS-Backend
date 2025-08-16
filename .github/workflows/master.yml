@@ -66,4 +66,9 @@ jobs:
               EmailPass=${{ vars.EMAIL_PASS }} \
               EmailSecure=${{ vars.EMAIL_SECURE }} \
               HrEmail=${{ vars.HR_EMAIL }} \
-              HrEmailPass=${{ vars.HR_EMAIL_PASS }}
+              HrEmailPass=${{ vars.HR_EMAIL_PASS }} \
+              RedisHost=${{ vars.REDIS_HOST }} \
+              RedisPort=${{ vars.REDIS_PORT }} \
+              RedisUsername=${{ vars.REDIS_USERNAME }} \
+              RedisPassword=${{ vars.REDIS_PASSWORD }} \
+              RedisTLS=${{ vars.REDIS_TLS }} \
